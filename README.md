@@ -85,6 +85,8 @@ Year 0 is the principal. For each following year:
 7. **After tax if sold** is the balance minus capital gains tax on its remaining gain.
 8. Values in today's money are divided by cumulative inflation.
 
+Yearly rates and the step-up are limited to -100% to 100%, except inflation, which is limited to -50% to 100%.
+
 If a rate list is shorter than the duration, its last rate repeats. An empty rate field counts as 0%.
 
 By default withdrawals do not apply to real estate. Applying them assumes part of a property can be sold each year, which is rarely practical. Taxes are simplified to flat rates: holding periods, exemptions, indexation, surcharges and loss offsets are not modelled. Fees and transaction costs such as stamp duty are ignored. Results are illustrations, not financial advice.
@@ -106,15 +108,14 @@ ThinkCapital/
 │   ├── ResultsTable.tsx        # Year-by-year table
 │   ├── ThemeToggle.tsx         # Light and dark mode switch
 │   └── ui/                     # shadcn/ui components
-├── lib/
-│   ├── projections.ts          # Projection calculations
-│   ├── form.ts                 # Form parsing, validation and share links
-│   ├── csv.ts                  # CSV export
-│   ├── format.ts               # Rupee formatting
-│   ├── theme.ts                # Theme setup
-│   ├── *.test.ts               # Tests
-│   └── utils.ts                # Class name helper
-└── public/                     # Static assets
+└── lib/
+    ├── projections.ts          # Projection calculations
+    ├── form.ts                 # Form parsing, validation and share links
+    ├── csv.ts                  # CSV export
+    ├── format.ts               # Rupee formatting
+    ├── theme.ts                # Theme setup
+    ├── *.test.ts               # Tests
+    └── utils.ts                # Class name helper
 ```
 
 ## Contributing

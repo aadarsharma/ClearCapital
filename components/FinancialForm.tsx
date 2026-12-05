@@ -4,12 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { EMPTY_FORM, RATE_LIST_PATTERN, fromQuery, isValidForm, toInput, toQuery, type FormValues } from "@/lib/form";
+import { EMPTY_FORM, RATE_LIMITS, RATE_LIST_PATTERN, fromQuery, isValidForm, rateRangeError, toInput, toQuery, type FormValues } from "@/lib/form";
 import type { ProjectionInput } from "@/lib/projections";
 import { cn } from "@/lib/utils";
 
 interface FinancialFormProps {
   onSubmit: (data: ProjectionInput) => void;
+  onClear: () => void;
 }
 
 const EXAMPLE: FormValues = {
@@ -40,7 +41,7 @@ interface Field {
 }
 
 const amount = { type: "number", min: 0, step: "any", inputMode: "decimal" as const };
-const percent = { type: "number", step: "any" };
+const percent = (limit: { min: number; max: number }) => ({ type: "number", step: "any", ...limit });
 const share = { type: "number", min: 0, max: 100, step: "any" };
 const rateList = {
   type: "text",
@@ -79,7 +80,7 @@ const SECTIONS: { title: string; optional?: boolean; fields: Field[] }[] = [
         unit: "% / yr",
         placeholder: "11",
         hint: "Average yearly return.",
-        inputProps: percent,
+        inputProps: percent(RATE_LIMITS.cagr),
       },
       {
         name: "inflationRates",
@@ -95,7 +96,7 @@ const SECTIONS: { title: string; optional?: boolean; fields: Field[] }[] = [
     title: "Cash flows",
     fields: [
       { name: "monthlyContribution", label: "Monthly contribution", unit: "₹", placeholder: "0", inputProps: amount },
-      { name: "stepUpRate", label: "Yearly step-up", unit: "%", placeholder: "0", inputProps: percent },
+      { name: "stepUpRate", label: "Yearly step-up", unit: "%", placeholder: "0", inputProps: percent(RATE_LIMITS.stepUpRate) },
       {
         name: "withdrawal",
         label: "Annual withdrawal",
@@ -135,7 +136,7 @@ const SECTIONS: { title: string; optional?: boolean; fields: Field[] }[] = [
 const hasOptionalValues = (values: FormValues) =>
   SECTIONS.some((section) => section.optional && section.fields.some((field) => values[field.name] !== ""));
 
-export default function FinancialForm({ onSubmit }: FinancialFormProps) {
+export default function FinancialForm({ onSubmit, onClear }: FinancialFormProps) {
   const [values, setValues] = useState(EMPTY_FORM);
   const [showOptional, setShowOptional] = useState(false);
 
@@ -174,6 +175,12 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
                 <div className="relative mt-auto">
                   <Input
                     id={field.name}
+                    // A callback ref also covers values set by a link or the example
+                    ref={(input) => {
+                      if (field.name === "appreciationRates" || field.name === "inflationRates") {
+                        input?.setCustomValidity(rateRangeError(values[field.name], RATE_LIMITS[field.name]));
+                      }
+                    }}
                     className={cn("tabular-nums", field.unit === "₹" ? "pl-7" : "pr-14")}
                     value={values[field.name]}
                     onChange={(e) => setValues({ ...values, [field.name]: e.target.value })}
@@ -256,6 +263,9 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
           <Button type="button" variant="ghost" onClick={() => {
               setValues(EMPTY_FORM);
               setShowOptional(false);
+              // Drop the inputs from the address bar so a reload stays empty
+              window.history.replaceState(null, "", window.location.pathname);
+              onClear();
             }}>
             Clear
           </Button>
