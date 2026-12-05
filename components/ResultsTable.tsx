@@ -6,16 +6,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-
-interface YearlyResult {
-  year: number
-  principal: number
-  realEstateValueWithAppreciation: number
-  mutualFundValueAfterCAGR: number
-  inflationAdjustedAnnualWithdrawal: number
-  mutualFundValueAfterWithdrawal: number
-  inflationAdjustedMutualFundValueAfterWithdrawal: number
-}
+import { formatINR } from "@/lib/format"
+import type { YearlyResult } from "@/lib/projections"
 
 interface ResultsTableProps {
   results: YearlyResult[]
@@ -40,12 +32,20 @@ export default function ResultsTable({ results }: ResultsTableProps) {
           {results.map((row) => (
             <TableRow key={row.year}>
               <TableCell>{row.year}</TableCell>
-              <TableCell>₹{(row.principal ?? 0).toLocaleString()}</TableCell>
-              <TableCell>₹{(row.realEstateValueWithAppreciation ?? 0).toLocaleString()}</TableCell>
-              <TableCell>₹{(row.mutualFundValueAfterCAGR ?? 0).toLocaleString()}</TableCell>
-              <TableCell>₹{(row.inflationAdjustedAnnualWithdrawal ?? 0).toLocaleString()}</TableCell>
-              <TableCell>₹{(row.mutualFundValueAfterWithdrawal ?? 0).toLocaleString()}</TableCell>
-              <TableCell>₹{(row.inflationAdjustedMutualFundValueAfterWithdrawal ?? 0).toLocaleString()}</TableCell>
+              <TableCell>{formatINR(row.principal)}</TableCell>
+              <TableCell>{formatINR(row.realEstateValueWithAppreciation)}</TableCell>
+              <TableCell>{formatINR(row.mutualFundValueAfterCAGR)}</TableCell>
+              <TableCell>
+                {formatINR(row.inflationAdjustedAnnualWithdrawal)}
+                {/* Under half a rupee would display as ₹0 */}
+                {row.withdrawalShortfall >= 0.5 && (
+                  <div className="text-xs font-medium text-red-600">
+                    Short by {formatINR(row.withdrawalShortfall)}
+                  </div>
+                )}
+              </TableCell>
+              <TableCell>{formatINR(row.mutualFundValueAfterWithdrawal)}</TableCell>
+              <TableCell>{formatINR(row.inflationAdjustedMutualFundValueAfterWithdrawal)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
