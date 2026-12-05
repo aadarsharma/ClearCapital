@@ -82,3 +82,51 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* glass-logo:start - also used to render the icon files */
+.glass-logo {
+  --s: 2.75rem;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--s);
+  height: var(--s);
+  overflow: hidden;
+  border-radius: calc(var(--s) * 0.3);
+  background: linear-gradient(150deg, #6ee7b7 0%, #10b981 28%, #047857 64%, #065f46 100%);
+  box-shadow: 0 calc(var(--s) * 0.1) calc(var(--s) * 0.28) rgb(0 20 14 / 0.4);
+  color: #fff;
+  font-size: calc(var(--s) * 0.52);
+  font-weight: 600;
+  line-height: 1;
+}
+/* Light pooling in the glass: a sheen above and a refracted glow below */
+.glass-logo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 70% at 30% -8%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12) 55%, transparent 70%),
+    radial-gradient(75% 55% at 80% 108%, rgb(167 243 208 / 0.85), transparent 70%);
+}
+/* Bright rim where the edge catches the light */
+.glass-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset calc(var(--s) * 0.025) calc(var(--s) * 0.035) calc(var(--s) * 0.02) rgb(255 255 255 / 0.8),
+    inset calc(var(--s) * -0.025) calc(var(--s) * -0.035) calc(var(--s) * 0.025) rgb(255 255 255 / 0.5),
+    inset 0 0 calc(var(--s) * 0.16) rgb(255 255 255 / 0.28);
+}
+.glass-logo > span {
+  text-shadow:
+    0 calc(var(--s) * 0.03) calc(var(--s) * 0.07) rgb(2 60 43 / 0.55),
+    0 calc(var(--s) * -0.01) 0 rgb(255 255 255 / 0.6);
+}
+/* glass-logo:end */
