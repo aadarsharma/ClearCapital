@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EMPTY_FORM, RATE_LIST_PATTERN, fromQuery, isValidForm, toInput, toQuery, type FormValues } from "@/lib/form";
 import type { ProjectionInput } from "@/lib/projections";
+import { cn } from "@/lib/utils";
 
 interface FinancialFormProps {
   onSubmit: (data: ProjectionInput) => void;
@@ -47,7 +48,7 @@ const rateList = {
   title: "Enter a number, or numbers separated by commas",
 };
 
-const SECTIONS: { title: string; fields: Field[] }[] = [
+const SECTIONS: { title: string; optional?: boolean; fields: Field[] }[] = [
   {
     title: "Starting point",
     fields: [
@@ -66,48 +67,27 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     fields: [
       {
         name: "appreciationRates",
-        label: "Real estate appreciation",
-        unit: "% a year",
+        label: "Property appreciation",
+        unit: "% / yr",
         placeholder: "6, 5.5, 7",
         hint: "One rate per year, comma separated. The last one repeats.",
         inputProps: rateList,
       },
-      { name: "cagr", label: "Mutual fund CAGR", unit: "% a year", placeholder: "11", inputProps: percent },
+      {
+        name: "cagr",
+        label: "Mutual fund CAGR",
+        unit: "% / yr",
+        placeholder: "11",
+        hint: "Average yearly return.",
+        inputProps: percent,
+      },
       {
         name: "inflationRates",
         label: "Inflation",
-        unit: "% a year",
+        unit: "% / yr",
         placeholder: "6",
         hint: "Also accepts a comma separated list.",
         inputProps: rateList,
-      },
-    ],
-  },
-  {
-    title: "Rental income",
-    fields: [
-      {
-        name: "rentalYield",
-        label: "Rental yield",
-        unit: "% of value a year",
-        placeholder: "0",
-        hint: "After upkeep and vacancies. Reinvested after tax.",
-        inputProps: share,
-      },
-    ],
-  },
-  {
-    title: "Taxes",
-    fields: [
-      { name: "rentalTaxRate", label: "Tax on rent", unit: "%", placeholder: "0", inputProps: share },
-      { name: "realEstateTaxRate", label: "Real estate capital gains", unit: "%", placeholder: "0", inputProps: share },
-      {
-        name: "mutualFundTaxRate",
-        label: "Mutual fund capital gains",
-        unit: "%",
-        placeholder: "0",
-        hint: "Flat rates. Check the rates that apply to you.",
-        inputProps: share,
       },
     ],
   },
@@ -126,10 +106,38 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
       },
     ],
   },
+  {
+    title: "Rent and taxes",
+    optional: true,
+    fields: [
+      {
+        name: "rentalYield",
+        label: "Rental yield",
+        unit: "% / yr",
+        placeholder: "0",
+        hint: "After upkeep and vacancies. Reinvested after tax.",
+        inputProps: share,
+      },
+      { name: "rentalTaxRate", label: "Tax on rent", unit: "%", placeholder: "0", inputProps: share },
+      { name: "realEstateTaxRate", label: "Property gains tax", unit: "%", placeholder: "0", inputProps: share },
+      {
+        name: "mutualFundTaxRate",
+        label: "Fund gains tax",
+        unit: "%",
+        placeholder: "0",
+        hint: "Flat rates. Check the rates that apply to you.",
+        inputProps: share,
+      },
+    ],
+  },
 ];
+
+const hasOptionalValues = (values: FormValues) =>
+  SECTIONS.some((section) => section.optional && section.fields.some((field) => values[field.name] !== ""));
 
 export default function FinancialForm({ onSubmit }: FinancialFormProps) {
   const [values, setValues] = useState(EMPTY_FORM);
+  const [showOptional, setShowOptional] = useState(false);
 
   const submit = useCallback(
     (data: FormValues) => {
@@ -145,6 +153,7 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
     const shared = fromQuery(window.location.search);
     if (!shared) return;
     setValues(shared);
+    setShowOptional(hasOptionalValues(shared));
     if (isValidForm(shared)) onSubmit(toInput(shared));
   }, [onSubmit]);
 
@@ -156,34 +165,64 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
       }}
       className="space-y-6"
     >
-      {SECTIONS.map((section) => (
-        <fieldset key={section.title} className="space-y-3">
-          <legend className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500">
-            {section.title}
-          </legend>
-          {section.fields.map((field) => (
-            <div key={field.name} className="space-y-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <Label htmlFor={field.name}>{field.label}</Label>
-                <span className="text-xs text-neutral-500">{field.unit}</span>
+      {SECTIONS.map((section) => {
+        const fields = (
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+            {section.fields.map((field) => (
+              <div key={field.name} className={cn("flex flex-col gap-1.5", field.hint && "col-span-2")}>
+                <Label htmlFor={field.name} className="text-neutral-700">{field.label}</Label>
+                <div className="relative mt-auto">
+                  <Input
+                    id={field.name}
+                    className={cn("tabular-nums", field.unit === "₹" ? "pl-7" : "pr-14")}
+                    value={values[field.name]}
+                    onChange={(e) => setValues({ ...values, [field.name]: e.target.value })}
+                    placeholder={field.placeholder}
+                    aria-describedby={field.hint ? `${field.name}-hint` : undefined}
+                    {...field.inputProps}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs text-neutral-400",
+                      field.unit === "₹" ? "left-3" : "right-3"
+                    )}
+                  >
+                    {field.unit}
+                  </span>
+                </div>
+                {field.hint && (
+                  <p id={`${field.name}-hint`} className="text-xs text-neutral-500">{field.hint}</p>
+                )}
               </div>
-              <Input
-                id={field.name}
-                value={values[field.name]}
-                onChange={(e) => setValues({ ...values, [field.name]: e.target.value })}
-                placeholder={field.placeholder}
-                aria-describedby={field.hint ? `${field.name}-hint` : undefined}
-                {...field.inputProps}
-              />
-              {field.hint && (
-                <p id={`${field.name}-hint`} className="text-xs text-neutral-500">
-                  {field.hint}
-                </p>
-              )}
-            </div>
-          ))}
-        </fieldset>
-      ))}
+            ))}
+          </div>
+        );
+        const heading = "text-xs font-semibold uppercase tracking-wider text-neutral-500";
+
+        return section.optional ? (
+          <details
+            key={section.title}
+            open={showOptional}
+            onToggle={(e) => setShowOptional(e.currentTarget.open)}
+            // Open before the browser tries to focus an invalid field inside
+            onInvalidCapture={(e) => {
+              e.currentTarget.open = true;
+            }}
+            className="rounded-lg border border-neutral-200 p-3"
+          >
+            <summary className={cn(heading, "cursor-pointer select-none")}>
+              {section.title} <span className="font-normal normal-case tracking-normal">(optional)</span>
+            </summary>
+            <div className="pt-4">{fields}</div>
+          </details>
+        ) : (
+          <fieldset key={section.title}>
+            <legend className={cn(heading, "mb-3")}>{section.title}</legend>
+            {fields}
+          </fieldset>
+        );
+      })}
       <label className="flex items-start gap-2 text-sm">
         <input
           id="withdrawFromRealEstate"
@@ -200,7 +239,7 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
         </span>
       </label>
       <div className="space-y-2">
-        <Button type="submit" className="w-full">Calculate</Button>
+        <Button type="submit" size="lg" className="w-full bg-emerald-700 hover:bg-emerald-800">Calculate</Button>
         <div className="flex gap-2">
           <Button
             type="button"
@@ -208,12 +247,16 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
             className="flex-1"
             onClick={() => {
               setValues(EXAMPLE);
+              setShowOptional(true);
               submit(EXAMPLE);
             }}
           >
             Try an example
           </Button>
-          <Button type="button" variant="ghost" onClick={() => setValues(EMPTY_FORM)}>
+          <Button type="button" variant="ghost" onClick={() => {
+              setValues(EMPTY_FORM);
+              setShowOptional(false);
+            }}>
             Clear
           </Button>
         </div>

@@ -35,8 +35,8 @@ export default function ResultsTable({ results }: { results: YearlyResult[] }) {
   return (
     <Table>
       <TableHeader>
-        <TableRow>
-          <TableHead className="px-3">Year</TableHead>
+        <TableRow className="bg-neutral-50 hover:bg-neutral-50">
+          <TableHead className="sticky left-0 bg-neutral-50 px-3">Year</TableHead>
           {columns.map((column) => (
             <TableHead key={column.key} className="px-3 text-right">{column.label}</TableHead>
           ))}
@@ -44,8 +44,8 @@ export default function ResultsTable({ results }: { results: YearlyResult[] }) {
       </TableHeader>
       <TableBody>
         {results.map((row) => (
-          <TableRow key={row.year}>
-            <TableCell className="px-3 py-2.5 font-medium">{row.year}</TableCell>
+          <TableRow key={row.year} className="even:bg-neutral-50/60">
+            <TableCell className="sticky left-0 bg-white px-3 py-2.5 font-medium">{row.year}</TableCell>
             {columns.map((column) => (
               <TableCell key={column.key} className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
                 {formatINR(row[column.key])}

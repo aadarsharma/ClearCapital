@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from "recharts";
+import { CartesianGrid, Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from "recharts";
 import { formatINR, formatINRCompact } from "@/lib/format";
 import type { YearlyResult } from "@/lib/projections";
 
@@ -69,7 +69,7 @@ export default function ProjectionChart({ results }: { results: YearlyResult[] }
       </div>
       <div className="h-72 sm:h-96">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 20 }}>
+          <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 20 }}>
             <CartesianGrid stroke="#eeeeee" vertical={false} />
             <XAxis
               dataKey="year"
@@ -88,18 +88,20 @@ export default function ProjectionChart({ results }: { results: YearlyResult[] }
             />
             <Tooltip content={<ChartTooltip />} cursor={{ stroke: "#a3a3a3" }} />
             {SERIES.map((series) => (
-              <Line
+              <Area
                 key={series.key}
                 type="monotone"
                 dataKey={series.key}
                 name={series.label}
                 stroke={series.color}
-                strokeWidth={2}
+                strokeWidth={2.5}
+                fill={series.color}
+                fillOpacity={0.08}
                 dot={false}
                 activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
               />
             ))}
-          </LineChart>
+          </AreaChart>
         </ResponsiveContainer>
       </div>
     </div>
