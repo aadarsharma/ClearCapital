@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 interface FinancialFormProps {
   onSubmit: (data: ProjectionInput) => void;
+  onClear: () => void;
 }
 
 const EXAMPLE: FormValues = {
@@ -135,7 +136,7 @@ const SECTIONS: { title: string; optional?: boolean; fields: Field[] }[] = [
 const hasOptionalValues = (values: FormValues) =>
   SECTIONS.some((section) => section.optional && section.fields.some((field) => values[field.name] !== ""));
 
-export default function FinancialForm({ onSubmit }: FinancialFormProps) {
+export default function FinancialForm({ onSubmit, onClear }: FinancialFormProps) {
   const [values, setValues] = useState(EMPTY_FORM);
   const [showOptional, setShowOptional] = useState(false);
 
@@ -262,6 +263,9 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
           <Button type="button" variant="ghost" onClick={() => {
               setValues(EMPTY_FORM);
               setShowOptional(false);
+              // Drop the inputs from the address bar so a reload stays empty
+              window.history.replaceState(null, "", window.location.pathname);
+              onClear();
             }}>
             Clear
           </Button>

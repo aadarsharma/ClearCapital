@@ -45,7 +45,7 @@ export default function Home() {
       </header>
       <main className="mx-auto -mt-12 grid max-w-7xl items-start gap-5 px-4 pb-10 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)]">
         <Card className="rounded-xl p-5 shadow-md">
-          <FinancialForm onSubmit={handleCalculate} />
+          <FinancialForm onSubmit={handleCalculate} onClear={() => setProjection(undefined)} />
         </Card>
         <section ref={resultsRef} aria-label="Results" aria-live="polite" className="min-w-0 scroll-mt-4 space-y-4">
           {!projection ? (
