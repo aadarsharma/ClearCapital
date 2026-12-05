@@ -6,6 +6,11 @@ node_modules/
 out/
 *.tsbuildinfo
 
+# Personal financial data stays out of git
+/data/
+*.csv
+*.xlsx
+
 # Environment variables
 .env
 .env.local

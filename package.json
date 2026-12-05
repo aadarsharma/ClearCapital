@@ -6,11 +6,11 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test \"lib/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.0",

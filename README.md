@@ -14,6 +14,18 @@ ThinkCapital is a finance visualization web app built with **Next.js** that allo
 - **Example data** to try the calculator in one click.
 - **Dark mode** that follows your system setting, with a toggle that remembers your choice.
 - **Responsive layout** for desktop and mobile.
+- **Money Tracker**, a private local page described below.
+
+## Money Tracker
+
+A private page at `/tracker` for monthly finances, Zerodha stock performance and one savings goal. It works only when you run the app on your own computer; it is switched off on Vercel. `npm run dev` and `npm start` accept connections from this computer only.
+
+1. **Months:** enter income, total spent and month-end balances.
+2. **Stocks:** import equity tradebook CSVs from Zerodha Console. Each download covers up to 365 days, and overlapping files are fine.
+3. **Stocks:** import your holdings saved as CSV for current prices, and check the price date. An index CSV with Date and Close columns adds a comparison.
+4. **Goal:** set a target amount and date.
+
+Your record is saved unencrypted in `data/finances.json`, with the previous version beside it. `data/` and CSV and Excel files are excluded from git, so back them up somewhere private. Returns exclude brokerage, taxes and dividends. Splits, bonuses and transfers are not in the tradebook, so a mismatch with holdings hides the return.
 
 ## Technologies Used
 
@@ -98,6 +110,8 @@ ThinkCapital/
 ├── app/
 │   ├── layout.tsx              # Root layout, fonts and metadata
 │   ├── page.tsx                # Main page
+│   ├── tracker/                # Money Tracker page
+│   ├── api/tracker/            # Reads and saves the tracker record
 │   └── globals.css             # Global styles
 ├── components/
 │   ├── FinancialForm.tsx       # Input form
@@ -107,9 +121,11 @@ ThinkCapital/
 │   ├── ProjectionChart.tsx     # Line chart
 │   ├── ResultsTable.tsx        # Year-by-year table
 │   ├── ThemeToggle.tsx         # Light and dark mode switch
+│   ├── tracker/                # Money Tracker screens
 │   └── ui/                     # shadcn/ui components
 └── lib/
     ├── projections.ts          # Projection calculations
+    ├── tracker/                # Tracker calculations, imports and storage
     ├── form.ts                 # Form parsing, validation and share links
     ├── csv.ts                  # CSV export
     ├── format.ts               # Rupee formatting

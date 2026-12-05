@@ -1,5 +1,6 @@
 "use client"
 
+import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -31,7 +32,10 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <Logo />
             <h1 className="text-2xl font-semibold tracking-tight">ThinkCapital</h1>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-4">
+              {process.env.NEXT_PUBLIC_TRACKER && (
+                <Link href="/tracker" className="text-sm underline underline-offset-4">Money Tracker</Link>
+              )}
               <ThemeToggle />
             </div>
           </div>
