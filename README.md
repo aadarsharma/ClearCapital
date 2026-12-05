@@ -21,7 +21,7 @@ ClearCapital is a finance visualization web app built with **Next.js** that allo
 
 ### Prerequisites
 
-- **Node.js** 18.18 or later to run the app, or 22.6 or later to also run the tests
+- **Node.js** 26.x, as set in `package.json` and used for deployment. Older versions from 22.6 may work locally but npm will warn.
 - **npm**
 
 ### Installation
