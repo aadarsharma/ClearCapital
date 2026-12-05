@@ -99,6 +99,7 @@ ClearCapital/
 │   └── globals.css             # Global styles
 ├── components/
 │   ├── FinancialForm.tsx       # Input form
+│   ├── Logo.tsx                # Rupee logo
 │   ├── ResultsActions.tsx      # Copy link and CSV download
 │   ├── ResultsSummary.tsx      # Summary cards and shortfall warnings
 │   ├── ProjectionChart.tsx     # Line chart

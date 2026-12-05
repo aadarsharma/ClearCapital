@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import FinancialForm from '../components/FinancialForm'
+import Logo from '../components/Logo'
 import ResultsActions from '../components/ResultsActions'
 import ResultsSummary from '../components/ResultsSummary'
 import ThemeToggle from '../components/ThemeToggle'
@@ -28,7 +29,7 @@ export default function Home() {
       <header className="bg-gradient-to-br from-emerald-950 to-emerald-800 dark:from-emerald-950 dark:to-neutral-950 pb-20 text-white">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-lg font-semibold ring-1 ring-white/20">₹</span>
+            <Logo className="h-11 w-11 rounded-xl shadow-lg ring-1 ring-white/25" />
             <h1 className="text-2xl font-semibold tracking-tight">ClearCapital</h1>
             <div className="ml-auto">
               <ThemeToggle />
