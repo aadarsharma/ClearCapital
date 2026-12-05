@@ -2,13 +2,20 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatINR } from "@/lib/format"
 import type { YearlyResult } from "@/lib/projections"
 
-const COLUMNS: { label: string; key: keyof YearlyResult }[] = [
+// Optional columns are hidden when they add nothing, such as with no tax set
+const COLUMNS: { label: string; key: keyof YearlyResult; differsFrom?: keyof YearlyResult | 0 }[] = [
   { label: "Contributed", key: "annualContribution" },
+  { label: "Rent", key: "rentalIncome", differsFrom: 0 },
+  { label: "Tax on rent", key: "rentalTax", differsFrom: 0 },
   { label: "Real estate value", key: "realEstateValueWithAppreciation" },
+  { label: "Real estate sale tax", key: "realEstateTax", differsFrom: 0 },
+  { label: "Real estate after tax if sold", key: "realEstateAfterTaxValue", differsFrom: "realEstateValueWithAppreciation" },
   { label: "Real estate in today's money", key: "inflationAdjustedRealEstateValue" },
   { label: "Fund before withdrawal", key: "mutualFundValueAfterCAGR" },
   { label: "Withdrawal", key: "inflationAdjustedAnnualWithdrawal" },
+  { label: "Fund sale tax", key: "mutualFundTax", differsFrom: 0 },
   { label: "Fund balance", key: "mutualFundValueAfterWithdrawal" },
+  { label: "Fund after tax if sold", key: "mutualFundAfterTaxValue", differsFrom: "mutualFundValueAfterWithdrawal" },
   { label: "Balance in today's money", key: "inflationAdjustedMutualFundValueAfterWithdrawal" },
 ]
 
@@ -19,12 +26,18 @@ function Shortfall({ amount }: { amount: number }) {
 }
 
 export default function ResultsTable({ results }: { results: YearlyResult[] }) {
+  const columns = COLUMNS.filter(
+    ({ key, differsFrom }) =>
+      differsFrom === undefined ||
+      results.some((row) => Math.abs(row[key] - (differsFrom === 0 ? 0 : row[differsFrom])) >= 0.5)
+  )
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead className="px-3">Year</TableHead>
-          {COLUMNS.map((column) => (
+          {columns.map((column) => (
             <TableHead key={column.key} className="px-3 text-right">{column.label}</TableHead>
           ))}
         </TableRow>
@@ -33,7 +46,7 @@ export default function ResultsTable({ results }: { results: YearlyResult[] }) {
         {results.map((row) => (
           <TableRow key={row.year}>
             <TableCell className="px-3 py-2.5 font-medium">{row.year}</TableCell>
-            {COLUMNS.map((column) => (
+            {columns.map((column) => (
               <TableCell key={column.key} className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
                 {formatINR(row[column.key])}
                 <Shortfall

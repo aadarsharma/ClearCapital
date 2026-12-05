@@ -9,6 +9,8 @@ export default function ResultsSummary({ results }: { results: YearlyResult[] })
     (sum, r) => sum + r.inflationAdjustedAnnualWithdrawal - r.withdrawalShortfall,
     0
   )
+  const total = (key: "rentalIncome" | "rentalTax" | "realEstateTax" | "mutualFundTax") =>
+    results.reduce((sum, r) => sum + r[key], 0)
   const fundShort = results.find((r) => r.withdrawalShortfall >= 0.5)
   const propertyShort = results.find((r) => r.realEstateWithdrawalShortfall >= 0.5)
   const warnings = [
@@ -17,15 +19,25 @@ export default function ResultsSummary({ results }: { results: YearlyResult[] })
   ].filter(Boolean)
 
   const stats = [
-    { label: "Real estate value", value: last.realEstateValueWithAppreciation, color: "bg-series-1", note: `${formatINR(last.inflationAdjustedRealEstateValue)} in today's money` },
+    {
+      label: "Real estate value", value: last.realEstateValueWithAppreciation, color: "bg-series-1", note: `${formatINR(last.inflationAdjustedRealEstateValue)} in today's money`,
+      afterTax: last.realEstateAfterTaxValue,
+    },
     {
       label: "Mutual fund balance",
       value: last.mutualFundValueAfterWithdrawal,
       color: "bg-series-2",
       note: `${formatINR(last.inflationAdjustedMutualFundValueAfterWithdrawal)} in today's money`,
+      afterTax: last.mutualFundAfterTaxValue,
     },
     { label: "Total invested", value: contributed, note: "Principal and contributions, in each" },
-    { label: "Withdrawn from mutual fund", value: withdrawn, note: `Over ${last.year} years` },
+    { label: "Withdrawn from mutual fund", value: withdrawn, note: `Received after tax over ${last.year} years` },
+    { label: "Rent received", value: total("rentalIncome"), note: `${formatINR(total("rentalTax"))} tax, the rest reinvested` },
+    {
+      label: "Capital gains tax on withdrawals",
+      value: total("mutualFundTax") + total("realEstateTax"),
+      note: `Fund ${formatINR(total("mutualFundTax"))}, real estate ${formatINR(total("realEstateTax"))}`,
+    },
   ]
 
   return (
@@ -41,6 +53,12 @@ export default function ResultsSummary({ results }: { results: YearlyResult[] })
               {formatINR(stat.value)}
             </div>
             <div className="mt-1 text-xs text-neutral-500">{stat.note}</div>
+            {stat.afterTax !== undefined && (
+              <div className="mt-2 border-t pt-2 text-sm">
+                <span className="text-neutral-500">After tax if sold: </span>
+                <span className="font-medium">{formatINR(stat.afterTax)}</span>
+              </div>
+            )}
           </Card>
         ))}
       </div>

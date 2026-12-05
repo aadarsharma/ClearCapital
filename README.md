@@ -8,6 +8,7 @@ ClearCapital is a finance visualization web app built with **Next.js** that allo
 - **Flexible inputs**, including year-by-year appreciation and inflation rates and a yearly step-up on contributions.
 - **Summary cards** for final values, total invested and total withdrawn, with a warning if the mutual fund cannot cover a withdrawal.
 - **Chart and table views** with Indian number formatting, and a chart view in today's money.
+- **Rental income and taxes**, with values after tax if each investment were sold.
 - **Like-for-like comparison** by optionally withdrawing from real estate too.
 - **Shareable links** and **CSV download** of the yearly results.
 - **Example data** to try the calculator in one click.
@@ -62,7 +63,10 @@ Then open `http://localhost:3000`.
 | Inflation                | Percent a year: one rate, or a comma-separated list by year    |
 | Monthly contribution     | Amount added to each investment every month                    |
 | Yearly step-up           | Percent increase in contributions from year 2                  |
-| Annual withdrawal        | Amount in today's money, taken from the mutual fund            |
+| Rental yield             | Percent of property value a year, after upkeep and vacancies   |
+| Tax on rent              | Flat percent of rental income                                  |
+| Capital gains tax        | Flat percent on gains, set separately for each investment      |
+| Annual withdrawal        | Amount in today's money received after tax, from the mutual fund |
 | Also withdraw from real estate | Takes the same withdrawal from real estate too           |
 
 **Copy link** puts your inputs in the URL, so anyone with the link can see them.
@@ -72,14 +76,17 @@ Then open `http://localhost:3000`.
 Year 0 is the principal. For each following year:
 
 1. The year's contribution is 12 times the monthly contribution, increased by the step-up from year 2.
-2. Each investment grows by its rate, then the contribution is added. A contribution therefore earns no return in the year it is made.
-3. The withdrawal is the annual amount multiplied by cumulative inflation up to that year.
-4. The withdrawal is subtracted from the mutual fund, and from real estate if you chose that. A balance never goes below zero, and any uncovered amount is reported as a shortfall.
-5. Values in today's money are divided by cumulative inflation.
+2. Rent is the rental yield on the property's value at the start of the year. It is taxed, and the rest is reinvested in real estate.
+3. Each investment grows by its rate, then the contribution is added. A contribution therefore earns no return in the year it is made.
+4. The withdrawal is the annual amount multiplied by cumulative inflation up to that year.
+5. The withdrawal is taken from the mutual fund, and from real estate if you chose that. Enough is sold to leave that amount after capital gains tax. A balance never goes below zero, and any uncovered amount is reported as a shortfall.
+6. Capital gains tax applies to value above cost. Cost is the principal, contributions and reinvested rent, averaged across the holding, so each sale carries the same share of gain.
+7. **After tax if sold** is the balance minus capital gains tax on its remaining gain.
+8. Values in today's money are divided by cumulative inflation.
 
 If a rate list is shorter than the duration, its last rate repeats. An empty rate field counts as 0%.
 
-By default withdrawals do not apply to real estate. Applying them assumes part of a property can be sold each year, which is rarely practical. The model also ignores taxes, fees, rental income and transaction costs. Results are illustrations, not financial advice.
+By default withdrawals do not apply to real estate. Applying them assumes part of a property can be sold each year, which is rarely practical. Taxes are simplified to flat rates: holding periods, exemptions, indexation, surcharges and loss offsets are not modelled. Fees and transaction costs such as stamp duty are ignored. Results are illustrations, not financial advice.
 
 ## Project Structure
 

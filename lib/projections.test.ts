@@ -12,6 +12,10 @@ const base: ProjectionInput = {
   monthlyContribution: 0,
   stepUpRate: 0,
   withdrawFromRealEstate: false,
+  rentalYield: 0,
+  rentalTaxRate: 0,
+  realEstateTaxRate: 0,
+  mutualFundTaxRate: 0,
 }
 
 const close = (actual: number, expected: number) =>
@@ -70,4 +74,40 @@ test("withdrawals can apply to real estate too", () => {
 test("real estate is also shown in today's money", () => {
   const rows = calculateProjections({ ...base, inflationRates: [10] })
   close(rows[2].inflationAdjustedRealEstateValue, 100000 / 1.21)
+})
+
+test("rent is taxed, reinvested and counted as cost", () => {
+  const [, first, second] = calculateProjections({ ...base, rentalYield: 5, rentalTaxRate: 20, realEstateTaxRate: 10 })
+  close(first.rentalIncome, 5000)
+  close(first.rentalTax, 1000)
+  close(first.realEstateValueWithAppreciation, 104000)
+  close(first.realEstateAfterTaxValue, 104000)
+  close(second.rentalIncome, 5200)
+})
+
+test("a withdrawal sells enough to cover tax on the gain", () => {
+  const [, row] = calculateProjections({ ...base, years: 1, cagr: 100, mutualFundTaxRate: 10, withdrawal: 95000 })
+  close(row.mutualFundTax, 5000)
+  close(row.mutualFundValueAfterWithdrawal, 100000)
+  close(row.mutualFundAfterTaxValue, 95000)
+  assert.equal(row.withdrawalShortfall, 0)
+})
+
+test("selling everything reports the shortfall after tax", () => {
+  const [, row] = calculateProjections({
+    ...base, years: 1, cagr: 100, appreciationRates: [100], withdrawal: 500000,
+    mutualFundTaxRate: 10, realEstateTaxRate: 20, withdrawFromRealEstate: true,
+  })
+  close(row.mutualFundTax, 10000)
+  close(row.withdrawalShortfall, 310000)
+  close(row.realEstateTax, 20000)
+  close(row.realEstateWithdrawalShortfall, 320000)
+  assert.equal(row.mutualFundValueAfterWithdrawal, 0)
+})
+
+test("losses are not taxed and a 100% rate stays finite", () => {
+  const [, loss] = calculateProjections({ ...base, years: 1, cagr: -50, mutualFundTaxRate: 10, withdrawal: 1000 })
+  assert.equal(loss.mutualFundTax, 0)
+  const rows = calculateProjections({ ...base, principal: 0, cagr: 10, mutualFundTaxRate: 100, withdrawal: 1000 })
+  assert.ok(rows.every((r) => Object.values(r).every(Number.isFinite)))
 })

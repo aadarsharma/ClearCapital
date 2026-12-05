@@ -19,7 +19,7 @@ test("form text becomes projection input", () => {
 
 test("hand-edited links outside the form limits are rejected", () => {
   assert.ok(isValidForm(values))
-  for (const bad of [{ years: "" }, { years: "1000000000" }, { years: "2.5" }, { principal: "-1" }, { cagr: "abc" }, { inflationRates: "6,x" }]) {
+  for (const bad of [{ years: "" }, { years: "1000000000" }, { years: "2.5" }, { principal: "-1" }, { cagr: "abc" }, { inflationRates: "6,x" }, { mutualFundTaxRate: "101" }, { rentalYield: "-1" }]) {
     assert.equal(isValidForm({ ...values, ...bad }), false, JSON.stringify(bad))
   }
 })

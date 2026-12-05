@@ -21,6 +21,10 @@ const EXAMPLE: FormValues = {
   stepUpRate: "5",
   withdrawal: "200000",
   withdrawFromRealEstate: "",
+  rentalYield: "3",
+  rentalTaxRate: "30",
+  realEstateTaxRate: "12.5",
+  mutualFundTaxRate: "12.5",
 };
 
 type FieldName = Exclude<keyof FormValues, "withdrawFromRealEstate">;
@@ -36,6 +40,7 @@ interface Field {
 
 const amount = { type: "number", min: 0, step: "any", inputMode: "decimal" as const };
 const percent = { type: "number", step: "any" };
+const share = { type: "number", min: 0, max: 100, step: "any" };
 const rateList = {
   type: "text",
   pattern: RATE_LIST_PATTERN,
@@ -79,6 +84,34 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     ],
   },
   {
+    title: "Rental income",
+    fields: [
+      {
+        name: "rentalYield",
+        label: "Rental yield",
+        unit: "% of value a year",
+        placeholder: "0",
+        hint: "After upkeep and vacancies. Reinvested after tax.",
+        inputProps: share,
+      },
+    ],
+  },
+  {
+    title: "Taxes",
+    fields: [
+      { name: "rentalTaxRate", label: "Tax on rent", unit: "%", placeholder: "0", inputProps: share },
+      { name: "realEstateTaxRate", label: "Real estate capital gains", unit: "%", placeholder: "0", inputProps: share },
+      {
+        name: "mutualFundTaxRate",
+        label: "Mutual fund capital gains",
+        unit: "%",
+        placeholder: "0",
+        hint: "Flat rates. Check the rates that apply to you.",
+        inputProps: share,
+      },
+    ],
+  },
+  {
     title: "Cash flows",
     fields: [
       { name: "monthlyContribution", label: "Monthly contribution", unit: "₹", placeholder: "0", inputProps: amount },
@@ -88,7 +121,7 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
         label: "Annual withdrawal",
         unit: "₹",
         placeholder: "0",
-        hint: "In today's money. Taken from the mutual fund.",
+        hint: "In today's money, received after tax. Taken from the mutual fund.",
         inputProps: amount,
       },
     ],

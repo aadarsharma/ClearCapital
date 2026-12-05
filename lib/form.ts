@@ -10,6 +10,10 @@ export const EMPTY_FORM = {
   stepUpRate: "",
   withdrawal: "",
   withdrawFromRealEstate: "",
+  rentalYield: "",
+  rentalTaxRate: "",
+  realEstateTaxRate: "",
+  mutualFundTaxRate: "",
 }
 
 export type FormValues = typeof EMPTY_FORM
@@ -35,6 +39,10 @@ export const toInput = (values: FormValues): ProjectionInput => ({
   stepUpRate: toNumber(values.stepUpRate),
   withdrawal: toNumber(values.withdrawal),
   withdrawFromRealEstate: values.withdrawFromRealEstate === "1",
+  rentalYield: toNumber(values.rentalYield),
+  rentalTaxRate: toNumber(values.rentalTaxRate),
+  realEstateTaxRate: toNumber(values.realEstateTaxRate),
+  mutualFundTaxRate: toNumber(values.mutualFundTaxRate),
 })
 
 export function toQuery(values: FormValues) {
@@ -54,8 +62,8 @@ export function fromQuery(query: string): FormValues | null {
 
 // Links can be edited by hand, so apply the same limits as the form
 export function isValidForm(values: FormValues) {
-  const isNumber = (value: string, min = -Infinity) =>
-    value === "" || (Number.isFinite(Number(value)) && Number(value) >= min)
+  const isNumber = (value: string, min = -Infinity, max = Infinity) =>
+    value === "" || (Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max)
   const isRateList = (value: string) =>
     value === "" || new RegExp(`^(?:${RATE_LIST_PATTERN})$`).test(value)
   const years = Number(values.years)
@@ -69,6 +77,10 @@ export function isValidForm(values: FormValues) {
     isNumber(values.withdrawal, 0) &&
     isNumber(values.cagr) &&
     isNumber(values.stepUpRate) &&
+    isNumber(values.rentalYield, 0, 100) &&
+    isNumber(values.rentalTaxRate, 0, 100) &&
+    isNumber(values.realEstateTaxRate, 0, 100) &&
+    isNumber(values.mutualFundTaxRate, 0, 100) &&
     isRateList(values.appreciationRates) &&
     isRateList(values.inflationRates)
   )
