@@ -22,7 +22,7 @@ const COLUMNS: { label: string; key: keyof YearlyResult; differsFrom?: keyof Yea
 // Under half a rupee would display as ₹0
 function Shortfall({ amount }: { amount: number }) {
   if (amount < 0.5) return null
-  return <div className="text-xs font-medium text-red-600">Short by {formatINR(amount)}</div>
+  return <div className="text-xs font-medium text-red-600 dark:text-red-400">Short by {formatINR(amount)}</div>
 }
 
 export default function ResultsTable({ results }: { results: YearlyResult[] }) {
@@ -35,8 +35,8 @@ export default function ResultsTable({ results }: { results: YearlyResult[] }) {
   return (
     <Table>
       <TableHeader>
-        <TableRow className="bg-neutral-50 hover:bg-neutral-50">
-          <TableHead className="sticky left-0 bg-neutral-50 px-3">Year</TableHead>
+        <TableRow className="bg-neutral-50 dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-900">
+          <TableHead className="sticky left-0 bg-neutral-50 dark:bg-neutral-900 px-3">Year</TableHead>
           {columns.map((column) => (
             <TableHead key={column.key} className="px-3 text-right">{column.label}</TableHead>
           ))}
@@ -44,8 +44,8 @@ export default function ResultsTable({ results }: { results: YearlyResult[] }) {
       </TableHeader>
       <TableBody>
         {results.map((row) => (
-          <TableRow key={row.year} className="even:bg-neutral-50/60">
-            <TableCell className="sticky left-0 bg-white px-3 py-2.5 font-medium">{row.year}</TableCell>
+          <TableRow key={row.year} className="group even:bg-neutral-50 even:dark:bg-neutral-900">
+            <TableCell className="sticky left-0 bg-white px-3 py-2.5 font-medium group-even:bg-neutral-50 dark:bg-neutral-950 group-even:dark:bg-neutral-900">{row.year}</TableCell>
             {columns.map((column) => (
               <TableCell key={column.key} className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
                 {formatINR(row[column.key])}

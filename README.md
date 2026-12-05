@@ -12,6 +12,7 @@ ClearCapital is a finance visualization web app built with **Next.js** that allo
 - **Like-for-like comparison** by optionally withdrawing from real estate too.
 - **Shareable links** and **CSV download** of the yearly results.
 - **Example data** to try the calculator in one click.
+- **Dark mode** that follows your system setting, with a toggle that remembers your choice.
 - **Responsive layout** for desktop and mobile.
 
 ## Technologies Used
@@ -102,12 +103,14 @@ ClearCapital/
 │   ├── ResultsSummary.tsx      # Summary cards and shortfall warnings
 │   ├── ProjectionChart.tsx     # Line chart
 │   ├── ResultsTable.tsx        # Year-by-year table
+│   ├── ThemeToggle.tsx         # Light and dark mode switch
 │   └── ui/                     # shadcn/ui components
 ├── lib/
 │   ├── projections.ts          # Projection calculations
 │   ├── form.ts                 # Form parsing, validation and share links
 │   ├── csv.ts                  # CSV export
 │   ├── format.ts               # Rupee formatting
+│   ├── theme.ts                # Theme setup
 │   ├── *.test.ts               # Tests
 │   └── utils.ts                # Class name helper
 └── public/                     # Static assets

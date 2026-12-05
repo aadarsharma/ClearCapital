@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import FinancialForm from '../components/FinancialForm'
 import ResultsActions from '../components/ResultsActions'
 import ResultsSummary from '../components/ResultsSummary'
+import ThemeToggle from '../components/ThemeToggle'
 import ResultsTable from '../components/ResultsTable'
 import ProjectionChart from '../components/ProjectionChart'
 import { calculateProjections, type ProjectionInput, type YearlyResult } from '@/lib/projections'
@@ -23,12 +24,15 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-neutral-100/70">
-      <header className="bg-gradient-to-br from-emerald-950 to-emerald-800 pb-20 text-white">
+    <div className="min-h-screen bg-neutral-100/70 dark:bg-black">
+      <header className="bg-gradient-to-br from-emerald-950 to-emerald-800 dark:from-emerald-950 dark:to-neutral-950 pb-20 text-white">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-lg font-semibold ring-1 ring-white/20">₹</span>
             <h1 className="text-2xl font-semibold tracking-tight">ClearCapital</h1>
+            <div className="ml-auto">
+              <ThemeToggle />
+            </div>
           </div>
           <p className="mt-4 max-w-xl text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
             Property or mutual funds? See where your money could go.
@@ -50,7 +54,7 @@ export default function Home() {
                 <path d="M4 52 C40 44 70 44 116 28" className="stroke-series-2" />
               </svg>
               <h2 className="text-lg font-semibold">No projection yet</h2>
-              <p className="mt-1 max-w-sm text-sm text-neutral-500">
+              <p className="mt-1 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
                 Enter your numbers and select Calculate, or try the example to see how it works.
               </p>
             </Card>

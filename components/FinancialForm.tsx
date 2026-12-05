@@ -170,7 +170,7 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
           <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             {section.fields.map((field) => (
               <div key={field.name} className={cn("flex flex-col gap-1.5", field.hint && "col-span-2")}>
-                <Label htmlFor={field.name} className="text-neutral-700">{field.label}</Label>
+                <Label htmlFor={field.name} className="text-neutral-700 dark:text-neutral-300">{field.label}</Label>
                 <div className="relative mt-auto">
                   <Input
                     id={field.name}
@@ -184,7 +184,7 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs text-neutral-400",
+                      "pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs text-neutral-400 dark:text-neutral-500",
                       field.unit === "₹" ? "left-3" : "right-3"
                     )}
                   >
@@ -192,13 +192,13 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
                   </span>
                 </div>
                 {field.hint && (
-                  <p id={`${field.name}-hint`} className="text-xs text-neutral-500">{field.hint}</p>
+                  <p id={`${field.name}-hint`} className="text-xs text-neutral-500 dark:text-neutral-400">{field.hint}</p>
                 )}
               </div>
             ))}
           </div>
         );
-        const heading = "text-xs font-semibold uppercase tracking-wider text-neutral-500";
+        const heading = "text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400";
 
         return section.optional ? (
           <details
@@ -209,7 +209,7 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
             onInvalidCapture={(e) => {
               e.currentTarget.open = true;
             }}
-            className="rounded-lg border border-neutral-200 p-3"
+            className="rounded-lg border border-neutral-200 dark:border-neutral-800 p-3"
           >
             <summary className={cn(heading, "cursor-pointer select-none")}>
               {section.title} <span className="font-normal normal-case tracking-normal">(optional)</span>
@@ -227,19 +227,19 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
         <input
           id="withdrawFromRealEstate"
           type="checkbox"
-          className="mt-0.5 h-4 w-4 accent-neutral-900"
+          className="mt-0.5 h-4 w-4 accent-neutral-900 dark:accent-emerald-500"
           checked={values.withdrawFromRealEstate === "1"}
           onChange={(e) => setValues({ ...values, withdrawFromRealEstate: e.target.checked ? "1" : "" })}
         />
         <span>
           Also withdraw from real estate
-          <span className="block text-xs text-neutral-500">
+          <span className="block text-xs text-neutral-500 dark:text-neutral-400">
             Compares like with like, as if part of the property could be sold each year.
           </span>
         </span>
       </label>
       <div className="space-y-2">
-        <Button type="submit" size="lg" className="w-full bg-emerald-700 hover:bg-emerald-800">Calculate</Button>
+        <Button type="submit" size="lg" className="w-full bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:text-white dark:hover:bg-emerald-600">Calculate</Button>
         <div className="flex gap-2">
           <Button
             type="button"

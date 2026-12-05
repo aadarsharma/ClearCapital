@@ -32,7 +32,7 @@ export default function ResultsActions({ results }: { results: YearlyResult[] })
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span role="status" className="text-sm text-neutral-500">{message}</span>
+      <span role="status" className="text-sm text-neutral-500 dark:text-neutral-400">{message}</span>
       <Button variant="outline" size="sm" onClick={copyLink}>Copy link</Button>
       <Button variant="outline" size="sm" onClick={downloadCSV}>Download CSV</Button>
     </div>
