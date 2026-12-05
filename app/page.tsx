@@ -30,7 +30,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
           <div className="flex items-center gap-3">
             <Logo />
-            <h1 className="text-2xl font-semibold tracking-tight">ClearCapital</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">ThinkCapital</h1>
             <div className="ml-auto">
               <ThemeToggle />
             </div>

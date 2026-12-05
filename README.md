@@ -1,6 +1,6 @@
-# ClearCapital
+# ThinkCapital
 
-ClearCapital is a finance visualization web app built with **Next.js** that allows users to compare real estate and mutual fund investment projections over time. It shows the results in rupees as summary cards, a chart and a year-by-year table, taking into account appreciation, inflation, contributions and withdrawals.
+ThinkCapital is a finance visualization web app built with **Next.js** that allows users to compare real estate and mutual fund investment projections over time. It shows the results in rupees as summary cards, a chart and a year-by-year table, taking into account appreciation, inflation, contributions and withdrawals.
 
 ## Features
 

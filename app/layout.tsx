@@ -15,7 +15,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "ClearCapital",
+  title: "ThinkCapital",
   description: "A simple financial projections calculator",
 };
 

@@ -25,7 +25,7 @@ export default function ResultsActions({ results }: { results: YearlyResult[] })
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     link.href = url
-    link.download = "clearcapital-projection.csv"
+    link.download = "thinkcapital-projection.csv"
     link.click()
     URL.revokeObjectURL(url)
   }
