@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import FinancialForm from '../components/FinancialForm'
+import ResultsSummary from '../components/ResultsSummary'
 import ResultsTable from '../components/ResultsTable'
 import ProjectionChart from '../components/ProjectionChart'
 import { calculateProjections, type ProjectionInput, type YearlyResult } from '@/lib/projections'
@@ -16,31 +17,46 @@ export default function Home() {
   }
 
   return (
-    <div className="p-6 min-h-screen">
-      <h1 className="text-4xl font-semibold mb-6 text-center tracking-tight">ClearCapital</h1>
-      <Card className="w-full max-w-4xl mx-auto">
-        <CardHeader className="bg-gray-200">
-          <CardTitle className="text-2xl">Investment Projection Calculator</CardTitle>
-          <CardDescription>Compare real estate and mutual fund investments over time</CardDescription>
-        </CardHeader>
-        <CardContent className="p-6">
+    <div className="min-h-screen bg-neutral-50">
+      <header className="border-b bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+          <h1 className="text-2xl font-semibold tracking-tight">ClearCapital</h1>
+          <p className="text-sm text-neutral-500">Compare real estate and mutual fund investments over time</p>
+        </div>
+      </header>
+      <main className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[340px_minmax(0,1fr)]">
+        <Card className="p-5">
           <FinancialForm onSubmit={handleCalculate} />
-          {results.length > 0 && (
-            <Tabs defaultValue="chart" className="mt-6">
-              <TabsList className="w-full">
-                <TabsTrigger value="chart" className="w-1/2">Chart</TabsTrigger>
-                <TabsTrigger value="table" className="w-1/2">Table</TabsTrigger>
-              </TabsList>
-              <TabsContent value="chart" className="mt-4">
-                <ProjectionChart results={results} />
-              </TabsContent>
-              <TabsContent value="table" className="mt-4">
-                <ResultsTable results={results} />
-              </TabsContent>
-            </Tabs>
+        </Card>
+        <section aria-label="Results" aria-live="polite" className="min-w-0 space-y-4">
+          {results.length === 0 ? (
+            <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center">
+              <h2 className="font-medium">No projection yet</h2>
+              <p className="mt-1 max-w-sm text-sm text-neutral-500">
+                Enter your numbers and select Calculate, or try the example to see how it works.
+              </p>
+            </div>
+          ) : (
+            <>
+              <ResultsSummary results={results} />
+              <Card className="p-4 sm:p-5">
+                <Tabs defaultValue="chart">
+                  <TabsList className="grid w-full grid-cols-2 sm:w-64">
+                    <TabsTrigger value="chart">Chart</TabsTrigger>
+                    <TabsTrigger value="table">Table</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="chart" className="mt-4">
+                    <ProjectionChart results={results} />
+                  </TabsContent>
+                  <TabsContent value="table" className="mt-4">
+                    <ResultsTable results={results} />
+                  </TabsContent>
+                </Tabs>
+              </Card>
+            </>
           )}
-        </CardContent>
-      </Card>
+        </section>
+      </main>
     </div>
   )
 }

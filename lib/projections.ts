@@ -12,6 +12,7 @@ export interface ProjectionInput {
 export interface YearlyResult {
   year: number
   principal: number
+  annualContribution: number
   realEstateValueWithAppreciation: number
   mutualFundValueAfterCAGR: number
   inflationAdjustedAnnualWithdrawal: number
@@ -39,6 +40,7 @@ export function calculateProjections({
     {
       year: 0,
       principal,
+      annualContribution: 0,
       realEstateValueWithAppreciation: principal,
       mutualFundValueAfterCAGR: principal,
       inflationAdjustedAnnualWithdrawal: 0,
@@ -68,6 +70,7 @@ export function calculateProjections({
     results.push({
       year,
       principal,
+      annualContribution,
       realEstateValueWithAppreciation: realEstateValue,
       mutualFundValueAfterCAGR: grownValue,
       inflationAdjustedAnnualWithdrawal: annualWithdrawal,
