@@ -108,15 +108,14 @@ ThinkCapital/
 │   ├── ResultsTable.tsx        # Year-by-year table
 │   ├── ThemeToggle.tsx         # Light and dark mode switch
 │   └── ui/                     # shadcn/ui components
-├── lib/
-│   ├── projections.ts          # Projection calculations
-│   ├── form.ts                 # Form parsing, validation and share links
-│   ├── csv.ts                  # CSV export
-│   ├── format.ts               # Rupee formatting
-│   ├── theme.ts                # Theme setup
-│   ├── *.test.ts               # Tests
-│   └── utils.ts                # Class name helper
-└── public/                     # Static assets
+└── lib/
+    ├── projections.ts          # Projection calculations
+    ├── form.ts                 # Form parsing, validation and share links
+    ├── csv.ts                  # CSV export
+    ├── format.ts               # Rupee formatting
+    ├── theme.ts                # Theme setup
+    ├── *.test.ts               # Tests
+    └── utils.ts                # Class name helper
 ```
 
 ## Contributing
