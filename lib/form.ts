@@ -21,6 +21,23 @@ export type FormValues = typeof EMPTY_FORM
 // One number, or several separated by commas
 export const RATE_LIST_PATTERN = "\\s*-?\\d+(\\.\\d+)?(\\s*,\\s*-?\\d+(\\.\\d+)?)*\\s*,?\\s*"
 
+// Percent a year. Nothing can lose more than all its value, and inflation near
+// -100% would shrink the divisor for today's money to zero.
+export const RATE_LIMITS = {
+  appreciationRates: { min: -100, max: 100 },
+  cagr: { min: -100, max: 100 },
+  inflationRates: { min: -50, max: 100 },
+  stepUpRate: { min: -100, max: 100 },
+}
+
+type RateLimit = { min: number; max: number }
+
+// The input's pattern checks the format of a list, but cannot check its range
+export function rateRangeError(value: string, { min, max }: RateLimit) {
+  const outside = value.split(",").some((rate) => Number(rate) < min || Number(rate) > max)
+  return outside ? `Each rate must be from ${min} to ${max}` : ""
+}
+
 const toNumber = (value: string) => parseFloat(value) || 0
 
 const toRates = (value: string) =>
@@ -64,8 +81,8 @@ export function fromQuery(query: string): FormValues | null {
 export function isValidForm(values: FormValues) {
   const isNumber = (value: string, min = -Infinity, max = Infinity) =>
     value === "" || (Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max)
-  const isRateList = (value: string) =>
-    value === "" || new RegExp(`^(?:${RATE_LIST_PATTERN})$`).test(value)
+  const isRateList = (value: string, limit: RateLimit) =>
+    value === "" || (new RegExp(`^(?:${RATE_LIST_PATTERN})$`).test(value) && !rateRangeError(value, limit))
   const years = Number(values.years)
 
   return (
@@ -75,13 +92,13 @@ export function isValidForm(values: FormValues) {
     isNumber(values.principal, 0) &&
     isNumber(values.monthlyContribution, 0) &&
     isNumber(values.withdrawal, 0) &&
-    isNumber(values.cagr) &&
-    isNumber(values.stepUpRate) &&
+    isNumber(values.cagr, RATE_LIMITS.cagr.min, RATE_LIMITS.cagr.max) &&
+    isNumber(values.stepUpRate, RATE_LIMITS.stepUpRate.min, RATE_LIMITS.stepUpRate.max) &&
     isNumber(values.rentalYield, 0, 100) &&
     isNumber(values.rentalTaxRate, 0, 100) &&
     isNumber(values.realEstateTaxRate, 0, 100) &&
     isNumber(values.mutualFundTaxRate, 0, 100) &&
-    isRateList(values.appreciationRates) &&
-    isRateList(values.inflationRates)
+    isRateList(values.appreciationRates, RATE_LIMITS.appreciationRates) &&
+    isRateList(values.inflationRates, RATE_LIMITS.inflationRates)
   )
 }
