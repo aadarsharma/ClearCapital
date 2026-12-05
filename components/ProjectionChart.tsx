@@ -1,121 +1,78 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
-import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Legend, Tooltip, CartesianGrid } from "recharts";
-import { formatINR } from "@/lib/format";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatINR, formatINRCompact } from "@/lib/format";
 import type { YearlyResult } from "@/lib/projections";
 
-interface ProjectionChartProps {
-  results: YearlyResult[];
+const SERIES = [
+  { key: "realEstateValueWithAppreciation", label: "Real estate", color: "#2a78d6", swatch: "bg-series-1" },
+  { key: "mutualFundValueAfterWithdrawal", label: "Mutual fund (after withdrawals)", color: "#eb6834", swatch: "bg-series-2" },
+];
+
+function ChartTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs shadow-lg">
+      <div className="mb-1 font-medium">Year {label}</div>
+      {SERIES.map((series) => (
+        <div key={series.key} className="flex items-center gap-2 py-0.5">
+          <span className={`h-2 w-2 rounded-full ${series.swatch}`} />
+          <span className="text-neutral-500">{series.label}</span>
+          <span className="ml-auto pl-3 font-medium tabular-nums">
+            {formatINR(payload[0].payload[series.key])}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
-export default function ProjectionChart({ results }: ProjectionChartProps) {
-  // Color mapping for line identifiers
-  const colorMap = {
-    realEstateValueWithAppreciation: "#696969", // Real Estate line color
-    mutualFundValueAfterCAGR: "#333333"         // Mutual Fund line color
-  };
-
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    // Set initial mobile view status
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-
-    // Update on resize
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
+export default function ProjectionChart({ results }: { results: YearlyResult[] }) {
   return (
-    <div className="chart-container w-full mt-4" style={{ height: "400px" }}>
-      <ChartContainer
-        config={{
-          realEstateValueWithAppreciation: {
-            label: "Real Estate Value",
-            color: colorMap.realEstateValueWithAppreciation,
-          },
-          mutualFundValueAfterCAGR: {
-            label: "Mutual Fund Value",
-            color: colorMap.mutualFundValueAfterCAGR,
-          },
-        }}
-      >
+    <div>
+      <div className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-neutral-600">
+        {SERIES.map((series) => (
+          <div key={series.key} className="flex items-center gap-2">
+            <span className={`h-2.5 w-2.5 rounded-full ${series.swatch}`} />
+            {series.label}
+          </div>
+        ))}
+      </div>
+      <div className="h-72 sm:h-96">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={results}
-            margin={{
-              top: 20,
-              right: 30,
-              left: 50,
-              bottom: isMobile ? 10 : 80 // Adjust bottom padding based on view
-            }}
-          >
-            <XAxis 
-              dataKey="year" 
-              stroke="#333"
-              fontSize={12}
+          <LineChart data={results} margin={{ top: 8, right: 12, left: 0, bottom: 20 }}>
+            <CartesianGrid stroke="#eeeeee" vertical={false} />
+            <XAxis
+              dataKey="year"
+              tick={{ fill: "#737373", fontSize: 12 }}
+              stroke="#d4d4d4"
               tickLine={false}
-              axisLine={false}
               minTickGap={15}
-              padding={{ left: 20, right: 20 }}
-              label={{ value: "Year", position: "insideBottom", offset: -10 }}
+              label={{ value: "Year", position: "bottom", offset: 0, fill: "#737373", fontSize: 12 }}
             />
             <YAxis
-              domain={['auto', 'auto']}
-              padding={{ top: 20, bottom: 20 }}
-              stroke="#333"
-              fontSize={12}
+              width={64}
+              tick={{ fill: "#737373", fontSize: 12 }}
+              tickFormatter={formatINRCompact}
               tickLine={false}
               axisLine={false}
-              width={100}
-              tickFormatter={formatINR}
-              label={{ value: "Value (₹)", angle: -90, position: "insideLeft", offset: -30 }}
             />
-            <CartesianGrid stroke="#e0e0e0" strokeDasharray="3 3" />
-            <Tooltip
-              content={<ChartTooltipContent />}
-              formatter={(value: number, name: string, props) => {
-                // Determine the line color and label based on the data key
-                const color = colorMap[props.dataKey] || "#000";
-                const label = name === "Mutual Fund Value" ? "Mutual Fund Value" : "Real Estate Value";
-
-                // Return a single JSX element with inline color styling
-                return (
-                  <span key={props.dataKey} style={{ color }}>
-                    {label}: {formatINR(value)}
-                  </span>
-                );
-              }}
-              labelFormatter={(label, payload) => {
-                const year = payload && payload.length ? payload[0].payload.year : label;
-                return `Year: ${year}`;
-              }}
-            />
-            <Legend verticalAlign="top" height={36} />
-            <Line
-              type="monotone"
-              dataKey="realEstateValueWithAppreciation"
-              name="Real Estate Value"
-              stroke={colorMap.realEstateValueWithAppreciation}
-              strokeWidth={3}
-              dot={{ r: 3 }}
-              activeDot={{ r: 5 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="mutualFundValueAfterCAGR"
-              name="Mutual Fund Value"
-              stroke={colorMap.mutualFundValueAfterCAGR}
-              strokeWidth={3}
-              dot={{ r: 3 }}
-              activeDot={{ r: 5 }}
-            />
+            <Tooltip content={<ChartTooltip />} cursor={{ stroke: "#a3a3a3" }} />
+            {SERIES.map((series) => (
+              <Line
+                key={series.key}
+                type="monotone"
+                dataKey={series.key}
+                name={series.label}
+                stroke={series.color}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
+              />
+            ))}
           </LineChart>
         </ResponsiveContainer>
-      </ChartContainer>
+      </div>
     </div>
   );
 }
