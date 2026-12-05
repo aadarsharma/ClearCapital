@@ -83,20 +83,38 @@ export interface Position {
 
 export function summarise(trades: Trade[], prices: Record<string, Price>, asOf: string) {
   const books = new Map<string, { symbol: string; lots: { quantity: number; price: number }[]; realised: number; oversold: boolean }>()
-  const ordered = [...trades].sort((a, b) => a.date.localeCompare(b.date) || a.side.localeCompare(b.side))
+  const ordered = [...trades].sort((a, b) => a.date.localeCompare(b.date))
+
+  const days = new Map<string, { key: string; symbol: string; bought: number; paid: number; sold: number; received: number }>()
   for (const trade of ordered) {
     const key = stockKey(trade.isin, trade.symbol)
-    const book = books.get(key) ?? { symbol: trade.symbol, lots: [], realised: 0, oversold: false }
-    books.set(key, book)
+    const id = `${trade.date}|${key}`
+    const day = days.get(id) ?? { key, symbol: trade.symbol, bought: 0, paid: 0, sold: 0, received: 0 }
+    days.set(id, day)
     if (trade.side === "buy") {
-      book.lots.push({ quantity: trade.quantity, price: trade.price })
-      continue
+      day.bought += trade.quantity
+      day.paid += trade.quantity * trade.price
+    } else {
+      day.sold += trade.quantity
+      day.received += trade.quantity * trade.price
     }
-    let left = trade.quantity
+  }
+
+  // As Zerodha does, a day's buys and sells of a stock are matched with each other
+  // first. Only what is left over adds to holdings or sells the oldest shares.
+  for (const day of days.values()) {
+    const book = books.get(day.key) ?? { symbol: day.symbol, lots: [], realised: 0, oversold: false }
+    books.set(day.key, book)
+    const buyPrice = day.bought ? day.paid / day.bought : 0
+    const sellPrice = day.sold ? day.received / day.sold : 0
+    const intraday = Math.min(day.bought, day.sold)
+    book.realised += intraday * (sellPrice - buyPrice)
+    if (day.bought - intraday > 1e-9) book.lots.push({ quantity: day.bought - intraday, price: buyPrice })
+    let left = day.sold - intraday
     while (left > 1e-9 && book.lots.length) {
       const lot = book.lots[0]
       const sold = Math.min(left, lot.quantity)
-      book.realised += sold * (trade.price - lot.price)
+      book.realised += sold * (sellPrice - lot.price)
       lot.quantity -= sold
       left -= sold
       if (lot.quantity <= 1e-9) book.lots.shift()

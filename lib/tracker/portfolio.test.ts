@@ -32,6 +32,14 @@ test("sales use the oldest shares first", () => {
   assert.equal(realised, 10 * 200 + 5 * 100)
 })
 
+test("same-day trades are matched with each other before older shares", () => {
+  const trades = parseTradebook([HEADER, row("2025-01-01", "buy", 10, 100, 1), row("2025-02-01", "sell", 10, 150, 2), row("2025-02-01", "buy", 12, 160, 3)].join("\n"))
+  const { positions, realised } = summarise(trades, {}, "2026-01-01")
+  assert.equal(realised, -100)
+  assert.equal(positions[0].quantity, 12)
+  assert.equal(positions[0].cost, 10 * 100 + 2 * 160)
+})
+
 test("XIRR matches a one year gain", () => {
   close(xirr([{ date: "2025-01-01", amount: -100 }, { date: "2026-01-01", amount: 110 }]), 0.1)
   assert.equal(xirr([{ date: "2025-01-01", amount: -100 }]), null)
