@@ -7,13 +7,17 @@ export interface ProjectionInput {
   years: number
   monthlyContribution: number
   stepUpRate: number
+  withdrawFromRealEstate: boolean
 }
 
 export interface YearlyResult {
   year: number
   principal: number
   annualContribution: number
+  // End-of-year value, after any withdrawal
   realEstateValueWithAppreciation: number
+  inflationAdjustedRealEstateValue: number
+  realEstateWithdrawalShortfall: number
   mutualFundValueAfterCAGR: number
   inflationAdjustedAnnualWithdrawal: number
   withdrawalShortfall: number
@@ -25,7 +29,8 @@ export interface YearlyResult {
 const rateFor = (rates: number[], year: number) =>
   rates[year - 1] ?? rates[rates.length - 1] ?? 0
 
-// Year 0 is the starting position. Withdrawals apply to the mutual fund only.
+// Year 0 is the starting position. Withdrawals come from the mutual fund, and
+// also from real estate when requested, as if part of it could be sold.
 export function calculateProjections({
   principal,
   appreciationRates,
@@ -35,6 +40,7 @@ export function calculateProjections({
   years,
   monthlyContribution,
   stepUpRate,
+  withdrawFromRealEstate,
 }: ProjectionInput): YearlyResult[] {
   const results: YearlyResult[] = [
     {
@@ -42,6 +48,8 @@ export function calculateProjections({
       principal,
       annualContribution: 0,
       realEstateValueWithAppreciation: principal,
+      inflationAdjustedRealEstateValue: principal,
+      realEstateWithdrawalShortfall: 0,
       mutualFundValueAfterCAGR: principal,
       inflationAdjustedAnnualWithdrawal: 0,
       withdrawalShortfall: 0,
@@ -61,17 +69,21 @@ export function calculateProjections({
     }
     inflationFactor *= 1 + rateFor(inflationRates, year) / 100
 
-    realEstateValue =
+    const grownProperty =
       realEstateValue * (1 + rateFor(appreciationRates, year) / 100) + annualContribution
     const grownValue = mutualFundValue * (1 + cagr / 100) + annualContribution
     const annualWithdrawal = withdrawal * inflationFactor
     mutualFundValue = Math.max(0, grownValue - annualWithdrawal)
+    const propertyWithdrawal = withdrawFromRealEstate ? annualWithdrawal : 0
+    realEstateValue = Math.max(0, grownProperty - propertyWithdrawal)
 
     results.push({
       year,
       principal,
       annualContribution,
       realEstateValueWithAppreciation: realEstateValue,
+      inflationAdjustedRealEstateValue: realEstateValue / inflationFactor,
+      realEstateWithdrawalShortfall: Math.max(0, propertyWithdrawal - grownProperty),
       mutualFundValueAfterCAGR: grownValue,
       inflationAdjustedAnnualWithdrawal: annualWithdrawal,
       withdrawalShortfall: Math.max(0, annualWithdrawal - grownValue),

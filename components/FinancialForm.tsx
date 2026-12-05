@@ -1,27 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EMPTY_FORM, RATE_LIST_PATTERN, fromQuery, isValidForm, toInput, toQuery, type FormValues } from "@/lib/form";
 import type { ProjectionInput } from "@/lib/projections";
 
 interface FinancialFormProps {
   onSubmit: (data: ProjectionInput) => void;
 }
 
-const EMPTY = {
-  principal: "",
-  years: "",
-  appreciationRates: "",
-  cagr: "",
-  inflationRates: "",
-  monthlyContribution: "",
-  stepUpRate: "",
-  withdrawal: "",
-};
-
-const EXAMPLE: typeof EMPTY = {
+const EXAMPLE: FormValues = {
   principal: "1000000",
   years: "15",
   appreciationRates: "6",
@@ -30,9 +20,10 @@ const EXAMPLE: typeof EMPTY = {
   monthlyContribution: "10000",
   stepUpRate: "5",
   withdrawal: "200000",
+  withdrawFromRealEstate: "",
 };
 
-type FieldName = keyof typeof EMPTY;
+type FieldName = Exclude<keyof FormValues, "withdrawFromRealEstate">;
 
 interface Field {
   name: FieldName;
@@ -47,8 +38,7 @@ const amount = { type: "number", min: 0, step: "any", inputMode: "decimal" as co
 const percent = { type: "number", step: "any" };
 const rateList = {
   type: "text",
-  // One number, or several separated by commas
-  pattern: "\\s*-?\\d+(\\.\\d+)?(\\s*,\\s*-?\\d+(\\.\\d+)?)*\\s*,?\\s*",
+  pattern: RATE_LIST_PATTERN,
   title: "Enter a number, or numbers separated by commas",
 };
 
@@ -98,35 +88,32 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
         label: "Annual withdrawal",
         unit: "₹",
         placeholder: "0",
-        hint: "In today's money. Taken from the mutual fund only.",
+        hint: "In today's money. Taken from the mutual fund.",
         inputProps: amount,
       },
     ],
   },
 ];
 
-const toNumber = (value: string) => parseFloat(value) || 0;
-
-const toRates = (value: string) =>
-  value
-    .split(",")
-    .filter((rate) => rate.trim() !== "")
-    .map(toNumber);
-
 export default function FinancialForm({ onSubmit }: FinancialFormProps) {
-  const [values, setValues] = useState(EMPTY);
+  const [values, setValues] = useState(EMPTY_FORM);
 
-  const submit = (data: typeof EMPTY) =>
-    onSubmit({
-      principal: toNumber(data.principal),
-      years: toNumber(data.years),
-      appreciationRates: toRates(data.appreciationRates),
-      cagr: toNumber(data.cagr),
-      inflationRates: toRates(data.inflationRates),
-      monthlyContribution: toNumber(data.monthlyContribution),
-      stepUpRate: toNumber(data.stepUpRate),
-      withdrawal: toNumber(data.withdrawal),
-    });
+  const submit = useCallback(
+    (data: FormValues) => {
+      // Keep the address bar in step with the results so the link can be shared
+      window.history.replaceState(null, "", `?${toQuery(data)}`);
+      onSubmit(toInput(data));
+    },
+    [onSubmit]
+  );
+
+  // Restore inputs from a shared link
+  useEffect(() => {
+    const shared = fromQuery(window.location.search);
+    if (!shared) return;
+    setValues(shared);
+    if (isValidForm(shared)) onSubmit(toInput(shared));
+  }, [onSubmit]);
 
   return (
     <form
@@ -164,6 +151,21 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
           ))}
         </fieldset>
       ))}
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          id="withdrawFromRealEstate"
+          type="checkbox"
+          className="mt-0.5 h-4 w-4 accent-neutral-900"
+          checked={values.withdrawFromRealEstate === "1"}
+          onChange={(e) => setValues({ ...values, withdrawFromRealEstate: e.target.checked ? "1" : "" })}
+        />
+        <span>
+          Also withdraw from real estate
+          <span className="block text-xs text-neutral-500">
+            Compares like with like, as if part of the property could be sold each year.
+          </span>
+        </span>
+      </label>
       <div className="space-y-2">
         <Button type="submit" className="w-full">Calculate</Button>
         <div className="flex gap-2">
@@ -178,7 +180,7 @@ export default function FinancialForm({ onSubmit }: FinancialFormProps) {
           >
             Try an example
           </Button>
-          <Button type="button" variant="ghost" onClick={() => setValues(EMPTY)}>
+          <Button type="button" variant="ghost" onClick={() => setValues(EMPTY_FORM)}>
             Clear
           </Button>
         </div>

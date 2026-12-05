@@ -9,10 +9,15 @@ export default function ResultsSummary({ results }: { results: YearlyResult[] })
     (sum, r) => sum + r.inflationAdjustedAnnualWithdrawal - r.withdrawalShortfall,
     0
   )
-  const firstShort = results.find((r) => r.withdrawalShortfall >= 0.5)
+  const fundShort = results.find((r) => r.withdrawalShortfall >= 0.5)
+  const propertyShort = results.find((r) => r.realEstateWithdrawalShortfall >= 0.5)
+  const warnings = [
+    fundShort && `The mutual fund can't cover the full withdrawal from year ${fundShort.year}.`,
+    propertyShort && `Real estate can't cover the full withdrawal from year ${propertyShort.year}.`,
+  ].filter(Boolean)
 
   const stats = [
-    { label: "Real estate value", value: last.realEstateValueWithAppreciation, color: "bg-series-1", note: `After ${last.year} years` },
+    { label: "Real estate value", value: last.realEstateValueWithAppreciation, color: "bg-series-1", note: `${formatINR(last.inflationAdjustedRealEstateValue)} in today's money` },
     {
       label: "Mutual fund balance",
       value: last.mutualFundValueAfterWithdrawal,
@@ -20,7 +25,7 @@ export default function ResultsSummary({ results }: { results: YearlyResult[] })
       note: `${formatINR(last.inflationAdjustedMutualFundValueAfterWithdrawal)} in today's money`,
     },
     { label: "Total invested", value: contributed, note: "Principal and contributions, in each" },
-    { label: "Total withdrawn", value: withdrawn, note: "From the mutual fund" },
+    { label: "Withdrawn from mutual fund", value: withdrawn, note: `Over ${last.year} years` },
   ]
 
   return (
@@ -39,11 +44,11 @@ export default function ResultsSummary({ results }: { results: YearlyResult[] })
           </Card>
         ))}
       </div>
-      {firstShort && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          ⚠ The mutual fund can&apos;t cover the full withdrawal from year {firstShort.year}.
+      {warnings.map((warning) => (
+        <p key={String(warning)} role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          ⚠ {warning}
         </p>
-      )}
+      ))}
     </div>
   )
 }

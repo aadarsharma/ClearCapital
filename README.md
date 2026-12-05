@@ -7,7 +7,9 @@ ClearCapital is a finance visualization web app built with **Next.js** that allo
 - **Side-by-side projections** for real estate and mutual funds over 1 to 100 years.
 - **Flexible inputs**, including year-by-year appreciation and inflation rates and a yearly step-up on contributions.
 - **Summary cards** for final values, total invested and total withdrawn, with a warning if the mutual fund cannot cover a withdrawal.
-- **Chart and table views** with Indian number formatting.
+- **Chart and table views** with Indian number formatting, and a chart view in today's money.
+- **Like-for-like comparison** by optionally withdrawing from real estate too.
+- **Shareable links** and **CSV download** of the yearly results.
 - **Example data** to try the calculator in one click.
 - **Responsive layout** for desktop and mobile.
 
@@ -60,7 +62,10 @@ Then open `http://localhost:3000`.
 | Inflation                | Percent a year: one rate, or a comma-separated list by year    |
 | Monthly contribution     | Amount added to each investment every month                    |
 | Yearly step-up           | Percent increase in contributions from year 2                  |
-| Annual withdrawal        | Amount in today's money, taken from the mutual fund only       |
+| Annual withdrawal        | Amount in today's money, taken from the mutual fund            |
+| Also withdraw from real estate | Takes the same withdrawal from real estate too           |
+
+**Copy link** puts your inputs in the URL, so anyone with the link can see them.
 
 ## How the Projection Works
 
@@ -69,12 +74,12 @@ Year 0 is the principal. For each following year:
 1. The year's contribution is 12 times the monthly contribution, increased by the step-up from year 2.
 2. Each investment grows by its rate, then the contribution is added. A contribution therefore earns no return in the year it is made.
 3. The withdrawal is the annual amount multiplied by cumulative inflation up to that year.
-4. The withdrawal is subtracted from the mutual fund. The balance never goes below zero, and any uncovered amount is reported as a shortfall.
-5. The balance in today's money is the balance divided by cumulative inflation.
+4. The withdrawal is subtracted from the mutual fund, and from real estate if you chose that. A balance never goes below zero, and any uncovered amount is reported as a shortfall.
+5. Values in today's money are divided by cumulative inflation.
 
 If a rate list is shorter than the duration, its last rate repeats. An empty rate field counts as 0%.
 
-Withdrawals do not apply to real estate, so keep that in mind when comparing the two. The model also ignores taxes, fees, rental income and transaction costs. Results are illustrations, not financial advice.
+By default withdrawals do not apply to real estate. Applying them assumes part of a property can be sold each year, which is rarely practical. The model also ignores taxes, fees, rental income and transaction costs. Results are illustrations, not financial advice.
 
 ## Project Structure
 
@@ -86,12 +91,15 @@ ClearCapital/
 │   └── globals.css             # Global styles
 ├── components/
 │   ├── FinancialForm.tsx       # Input form
-│   ├── ResultsSummary.tsx      # Summary cards and shortfall warning
+│   ├── ResultsActions.tsx      # Copy link and CSV download
+│   ├── ResultsSummary.tsx      # Summary cards and shortfall warnings
 │   ├── ProjectionChart.tsx     # Line chart
 │   ├── ResultsTable.tsx        # Year-by-year table
 │   └── ui/                     # shadcn/ui components
 ├── lib/
 │   ├── projections.ts          # Projection calculations
+│   ├── form.ts                 # Form parsing, validation and share links
+│   ├── csv.ts                  # CSV export
 │   ├── format.ts               # Rupee formatting
 │   ├── *.test.ts               # Tests
 │   └── utils.ts                # Class name helper

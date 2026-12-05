@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import FinancialForm from '../components/FinancialForm'
+import ResultsActions from '../components/ResultsActions'
 import ResultsSummary from '../components/ResultsSummary'
 import ResultsTable from '../components/ResultsTable'
 import ProjectionChart from '../components/ProjectionChart'
@@ -12,9 +13,9 @@ import { calculateProjections, type ProjectionInput, type YearlyResult } from '@
 export default function Home() {
   const [results, setResults] = useState<YearlyResult[]>([])
 
-  const handleCalculate = (input: ProjectionInput) => {
+  const handleCalculate = useCallback((input: ProjectionInput) => {
     setResults(calculateProjections(input))
-  }
+  }, [])
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -38,6 +39,7 @@ export default function Home() {
             </div>
           ) : (
             <>
+              <ResultsActions results={results} />
               <ResultsSummary results={results} />
               <Card className="p-4 sm:p-5">
                 <Tabs defaultValue="chart">

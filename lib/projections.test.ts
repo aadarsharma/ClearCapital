@@ -11,6 +11,7 @@ const base: ProjectionInput = {
   years: 2,
   monthlyContribution: 0,
   stepUpRate: 0,
+  withdrawFromRealEstate: false,
 }
 
 const close = (actual: number, expected: number) =>
@@ -57,4 +58,16 @@ test("withdrawals carry forward, affect only the mutual fund, and stop at 0", ()
 test("reports the part of a withdrawal the fund cannot cover", () => {
   const rows = calculateProjections({ ...base, withdrawal: 60000, years: 3 })
   assert.deepEqual(rows.map((r) => r.withdrawalShortfall), [0, 0, 20000, 60000])
+})
+
+test("withdrawals can apply to real estate too", () => {
+  const rows = calculateProjections({ ...base, withdrawal: 60000, withdrawFromRealEstate: true })
+  close(rows[1].realEstateValueWithAppreciation, 40000)
+  assert.equal(rows[2].realEstateValueWithAppreciation, 0)
+  close(rows[2].realEstateWithdrawalShortfall, 20000)
+})
+
+test("real estate is also shown in today's money", () => {
+  const rows = calculateProjections({ ...base, inflationRates: [10] })
+  close(rows[2].inflationAdjustedRealEstateValue, 100000 / 1.21)
 })
