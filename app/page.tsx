@@ -6,60 +6,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import FinancialForm from '../components/FinancialForm'
 import ResultsTable from '../components/ResultsTable'
 import ProjectionChart from '../components/ProjectionChart'
-
-interface YearlyResult {
-  year: number
-  principal: number
-  realEstateValueWithAppreciation: number
-  mutualFundValueAfterCAGR: number
-  inflationAdjustedAnnualWithdrawal: number
-  mutualFundValueAfterWithdrawal: number
-  inflationAdjustedMutualFundValueAfterWithdrawal: number
-}
+import { calculateProjections, type ProjectionInput, type YearlyResult } from '@/lib/projections'
 
 export default function Home() {
   const [results, setResults] = useState<YearlyResult[]>([])
 
-  const calculateProjections = ({ principal, appreciationRates, cagr, inflationRates, withdrawal, years, monthlyContribution, stepUpRate }) => {
-    const data = [];
-    let realEstateValue = principal;
-    let mutualFundValue = principal;
-    let annualContribution = monthlyContribution * 12;
-  
-    // Projections for each year starting from Year 1, but pushed as Year 0
-    for (let year = 1; year <= years + 1; year++) { // loop until `years + 1` for shifted values
-      const appreciationRate = appreciationRates[year - 1] ?? appreciationRates[appreciationRates.length - 1];
-      const inflationRate = inflationRates[year - 1] ?? inflationRates[inflationRates.length - 1];
-  
-      // Step-up annual contribution each year after Year 1
-      if (year > 1) {
-        annualContribution *= (1 + stepUpRate / 100);
-      }
-  
-      // Update real estate and mutual fund values with appreciation and contributions
-      realEstateValue = (realEstateValue * (1 + appreciationRate / 100)) + annualContribution;
-      mutualFundValue = (mutualFundValue * (1 + cagr / 100)) + annualContribution;
-  
-      const inflationAdjustedAnnualWithdrawal = withdrawal * Math.pow(1 + inflationRate / 100, year);
-      const mutualFundValueAfterWithdrawal = Math.max(0, mutualFundValue - inflationAdjustedAnnualWithdrawal);
-      const inflationAdjustedMutualFundValueAfterWithdrawal = mutualFundValueAfterWithdrawal / Math.pow(1 + inflationRate / 100, year);
-  
-      // Push the current year's values as previous year's results
-      data.push({
-        year: year - 1,
-        principal,
-        realEstateValueWithAppreciation: realEstateValue,
-        mutualFundValueAfterCAGR: mutualFundValue,
-        inflationAdjustedAnnualWithdrawal,
-        mutualFundValueAfterWithdrawal,
-        inflationAdjustedMutualFundValueAfterWithdrawal,
-      });
-  
-      mutualFundValue = mutualFundValueAfterWithdrawal;  // Update for next year's calculation
-    }
-  
-    setResults(data);
-  };  
+  const handleCalculate = (input: ProjectionInput) => {
+    setResults(calculateProjections(input))
+  }
 
   return (
     <div className="p-6 min-h-screen">
@@ -70,7 +24,7 @@ export default function Home() {
           <CardDescription>Compare real estate and mutual fund investments over time</CardDescription>
         </CardHeader>
         <CardContent className="p-6">
-          <FinancialForm onSubmit={calculateProjections} />
+          <FinancialForm onSubmit={handleCalculate} />
           {results.length > 0 && (
             <Tabs defaultValue="chart" className="mt-6">
               <TabsList className="w-full">

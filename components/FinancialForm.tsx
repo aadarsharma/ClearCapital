@@ -4,18 +4,10 @@ import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { ProjectionInput } from "@/lib/projections";
 
 interface FinancialFormProps {
-  onSubmit: (data: {
-    principal: number;
-    appreciationRates: number[];
-    cagr: number;
-    inflationRates: number[];
-    withdrawal: number;
-    years: number;
-    monthlyContribution: number;
-    stepUpRate: number;
-  }) => void;
+  onSubmit: (data: ProjectionInput) => void;
 }
 
 export default function FinancialForm({ onSubmit }: FinancialFormProps) {

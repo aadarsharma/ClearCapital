@@ -3,12 +3,8 @@
 import { useEffect, useState } from "react";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis, Legend, Tooltip, CartesianGrid } from "recharts";
-
-interface YearlyResult {
-  year: number;
-  realEstateValueWithAppreciation: number;
-  mutualFundValueAfterCAGR: number;
-}
+import { formatINR } from "@/lib/format";
+import type { YearlyResult } from "@/lib/projections";
 
 interface ProjectionChartProps {
   results: YearlyResult[];
@@ -74,7 +70,8 @@ export default function ProjectionChart({ results }: ProjectionChartProps) {
               fontSize={12}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `₹${value.toLocaleString()}`}
+              width={100}
+              tickFormatter={formatINR}
               label={{ value: "Value (₹)", angle: -90, position: "insideLeft", offset: -30 }}
             />
             <CartesianGrid stroke="#e0e0e0" strokeDasharray="3 3" />
@@ -88,7 +85,7 @@ export default function ProjectionChart({ results }: ProjectionChartProps) {
                 // Return a single JSX element with inline color styling
                 return (
                   <span key={props.dataKey} style={{ color }}>
-                    {label}: ₹{value.toLocaleString()}
+                    {label}: {formatINR(value)}
                   </span>
                 );
               }}
