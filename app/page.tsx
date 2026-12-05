@@ -29,7 +29,7 @@ export default function Home() {
       <header className="bg-gradient-to-br from-emerald-950 to-emerald-800 dark:from-emerald-950 dark:to-neutral-950 pb-20 text-white">
         <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
           <div className="flex items-center gap-3">
-            <Logo className="h-11 w-11 rounded-xl shadow-lg ring-1 ring-white/25" />
+            <Logo />
             <h1 className="text-2xl font-semibold tracking-tight">ClearCapital</h1>
             <div className="ml-auto">
               <ThemeToggle />

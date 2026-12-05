@@ -1,16 +1,8 @@
-// Same drawing as app/icon.svg, which supplies the favicon
-export default function Logo({ className }: { className?: string }) {
+// app/icon.png, apple-icon.png and favicon.ico are renderings of this badge
+export default function Logo() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 64 64" className={className}>
-      <rect width="64" height="64" rx="16" fill="#059669" />
-      <path
-        d="M20 16h25M20 26h25M21 16h8c14 0 14 21 0 21h-8l19 14"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-lg font-semibold ring-1 ring-white/20">
+      ₹
+    </span>
   )
 }
