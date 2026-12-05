@@ -31,8 +31,8 @@ ThinkCapital is a finance visualization web app built with **Next.js** that allo
 ### Installation
 
 ```bash
-git clone https://github.com/aadarsharma/ClearCapital.git
-cd ClearCapital
+git clone https://github.com/aadarsharma/ThinkCapital.git
+cd ThinkCapital
 npm install
 npm run dev
 ```
@@ -92,7 +92,7 @@ By default withdrawals do not apply to real estate. Applying them assumes part o
 ## Project Structure
 
 ```plaintext
-ClearCapital/
+ThinkCapital/
 ├── app/
 │   ├── layout.tsx              # Root layout, fonts and metadata
 │   ├── page.tsx                # Main page
