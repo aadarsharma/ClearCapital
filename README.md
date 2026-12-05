@@ -108,10 +108,6 @@ Contributions are welcome! To contribute:
 4. Push to the branch (`git push origin feature-branch`).
 5. Open a pull request.
 
-## License
-
-This project is licensed under the MIT License.
-
 ## Contact
 
 For questions or suggestions, please reach out at [adarsharma56763@gmail.com](mailto:adarsharma56763@gmail.com).
