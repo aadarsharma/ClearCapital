@@ -18,14 +18,35 @@ ThinkCapital is a finance visualization web app built with **Next.js** that allo
 
 ## Money Tracker
 
-A private page at `/tracker` for monthly finances, Zerodha stock performance and one savings goal. It works only when you run the app on your own computer; it is switched off on Vercel. `npm run dev` and `npm start` accept connections from this computer only.
+A private page at `/tracker` for monthly finances, Zerodha stock performance and one savings goal. On your own computer it needs no setup. On Vercel it stays off until the settings under [Putting the tracker online](#putting-the-tracker-online) are in place. `npm run dev` and `npm start` accept connections from this computer only.
 
 1. **Months:** enter income, total spent and month-end balances.
 2. **Stocks:** import equity tradebook CSVs from Zerodha Console. Each download covers up to 365 days, and overlapping files are fine.
 3. **Stocks:** import your holdings saved as CSV for current prices, and check the price date. An index CSV with Date and Close columns adds a comparison.
 4. **Goal:** set a target amount and date.
 
-Your record is saved unencrypted in `data/finances.json`, with the previous version beside it. `data/` and CSV and Excel files are excluded from git, so back them up somewhere private. Returns exclude brokerage, taxes and dividends. Splits, bonuses and transfers are not in the tradebook, so a mismatch with holdings hides the return.
+On your computer, your record is saved unencrypted in `data/finances.json`, with the previous version beside it. `data/` and CSV and Excel files are excluded from git, so back them up somewhere private. Returns exclude brokerage, taxes and dividends. Splits, bonuses and transfers are not in the tradebook, so a mismatch with holdings hides the return.
+
+### Putting the tracker online
+
+Online, you sign in with one GitHub account and the record is encrypted before it is stored in Neon Postgres. Vercel runs the app and holds the key, so protect your Vercel and GitHub accounts with two-factor authentication.
+
+1. In the Vercel project, open **Storage**, add a **Neon** database on the free plan and connect it to **Production** only. This sets `DATABASE_URL`.
+2. On GitHub, go to Settings, Developer settings, OAuth Apps, **New OAuth App**. Use your site's address as the homepage, and `<site address>/api/auth/callback/github` as the callback. Generate a client secret.
+3. In Vercel, add these environment variables for **Production** only:
+
+| Variable            | Value                                                   |
+| ------------------- | ------------------------------------------------------- |
+| `NEXTAUTH_URL`      | Your site's address, such as `https://example.vercel.app` |
+| `NEXTAUTH_SECRET`   | Output of `openssl rand -base64 32`                     |
+| `TRACKER_KEY`       | Output of `openssl rand -base64 32`, run again          |
+| `GITHUB_ID`         | The OAuth app's client ID                               |
+| `GITHUB_SECRET`     | The OAuth app's client secret                           |
+| `ALLOWED_GITHUB_ID` | Your numeric GitHub ID, from `gh api user --jq .id`     |
+
+4. Redeploy the latest production deployment.
+
+Keep a copy of `TRACKER_KEY` in a password manager: without it the online record cannot be read. Your computer and the website keep separate records. To move one to the other, use **Download backup** on one and **Restore backup** on the other.
 
 ## Technologies Used
 

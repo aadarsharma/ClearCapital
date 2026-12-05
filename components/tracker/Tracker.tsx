@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import GoalPanel from "@/components/tracker/GoalPanel"
@@ -10,36 +10,64 @@ import Months from "@/components/tracker/Months"
 import Overview from "@/components/tracker/Overview"
 import Stocks from "@/components/tracker/Stocks"
 import ThemeToggle from "@/components/ThemeToggle"
-import type { Finances } from "@/lib/tracker/data"
+import { isFinances, type Finances } from "@/lib/tracker/data"
 import { SAMPLE } from "@/lib/tracker/sample"
 
-export default function Tracker() {
+export default function Tracker({ online }: { online: boolean }) {
   const [saved, setSaved] = useState<Finances>()
   const [sample, setSample] = useState<Finances>()
   const [error, setError] = useState("")
+  const revision = useRef(0)
+  const restoreInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     fetch("/api/tracker")
       .then(async (response) => {
         const body = await response.json()
         if (!response.ok) throw new Error(body.error)
-        setSaved(body)
+        revision.current = body.revision
+        setSaved(body.finances)
       })
       .catch((e) => setError(e.message))
   }, [])
 
   const data = sample ?? saved
 
-  // Sample figures are never written to disk
+  // Sample figures are never saved
   const update = async (next: Finances) => {
     if (sample) return setSample(next)
     try {
-      const response = await fetch("/api/tracker", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next) })
-      if (!response.ok) throw new Error()
+      const response = await fetch("/api/tracker", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ finances: next, revision: revision.current }) })
+      const body = await response.json()
+      if (!response.ok) throw new Error(body.error)
+      revision.current = body.revision
       setSaved(next)
       setError("")
+    } catch (e) {
+      setError(`Your last change was not saved. ${(e as Error).message}`)
+    }
+  }
+
+  const backup = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(saved, null, 2)], { type: "application/json" }))
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "money-tracker-backup.json"
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const restore = async (input: HTMLInputElement) => {
+    const file = input.files?.[0]
+    if (!file) return
+    try {
+      const next = JSON.parse(await file.text())
+      if (!isFinances(next)) throw new Error()
+      if (confirm("Replace your whole record with this backup?")) await update(next)
     } catch {
-      setError("Your last change was not saved. Check that the app is still running.")
+      setError("That file is not a Money Tracker backup.")
+    } finally {
+      input.value = ""
     }
   }
 
@@ -54,10 +82,21 @@ export default function Tracker() {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-emerald-100/80">
             <Link href="/" className="underline underline-offset-4">Back to the calculator</Link>
-            <p>Your record stays in a file on this computer.</p>
+            <p>{online ? "Your record is stored encrypted online." : "Your record stays in a file on this computer."}</p>
             <Button size="sm" variant="outline" className="text-neutral-900 dark:text-neutral-100" onClick={() => setSample(sample ? undefined : SAMPLE)}>
               {sample ? "Back to my data" : "View sample data"}
             </Button>
+            {saved && !sample && (
+              <>
+                <button type="button" className="underline underline-offset-4" onClick={backup}>Download backup</button>
+                <button type="button" className="underline underline-offset-4" onClick={() => restoreInput.current?.click()}>Restore backup</button>
+                <input ref={restoreInput} type="file" accept=".json" className="hidden" aria-label="Backup file" onChange={(e) => restore(e.target)} />
+              </>
+            )}
+            {online && (
+              // eslint-disable-next-line @next/next/no-html-link-for-pages -- an API route needs a full page load
+              <a href="/api/auth/signout" className="underline underline-offset-4">Sign out</a>
+            )}
           </div>
         </div>
       </header>
