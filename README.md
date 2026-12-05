@@ -43,6 +43,7 @@ Then open `http://localhost:3000`.
 | `npm run build` | Creates a production build        |
 | `npm start`     | Serves the production build       |
 | `npm test`      | Runs the calculation and format tests |
+| `npm run lint`  | Checks the code with ESLint       |
 
 ## Usage
 

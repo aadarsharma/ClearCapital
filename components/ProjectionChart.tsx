@@ -1,6 +1,6 @@
 "use client";
 
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from "recharts";
 import { formatINR, formatINRCompact } from "@/lib/format";
 import type { YearlyResult } from "@/lib/projections";
 
@@ -9,7 +9,7 @@ const SERIES = [
   { key: "mutualFundValueAfterWithdrawal", label: "Mutual fund (after withdrawals)", color: "#eb6834", swatch: "bg-series-2" },
 ];
 
-function ChartTooltip({ active, payload, label }: any) {
+function ChartTooltip({ active, payload, label }: TooltipProps<number, string>) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs shadow-lg">

@@ -41,7 +41,7 @@ export default function ResultsSummary({ results }: { results: YearlyResult[] })
       </div>
       {firstShort && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          ⚠ The mutual fund can't cover the full withdrawal from year {firstShort.year}.
+          ⚠ The mutual fund can&apos;t cover the full withdrawal from year {firstShort.year}.
         </p>
       )}
     </div>
