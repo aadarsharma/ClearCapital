@@ -31,7 +31,7 @@ On your computer, your record is saved unencrypted in `data/finances.json`, with
 
 Online, you sign in with one GitHub account and the record is encrypted before it is stored in Neon Postgres. Vercel runs the app and holds the key, so protect your Vercel and GitHub accounts with two-factor authentication.
 
-1. In the Vercel project, open **Storage**, add a **Neon** database on the free plan and connect it to **Production** only. This sets `DATABASE_URL`.
+1. In the Vercel project, open **Storage**, add a **Neon** database on the free plan and connect it to **Production** only. This sets `DATABASE_URL`; the name `THINKCAPITAL_DATABASE_URL`, from using that prefix, also works.
 2. On GitHub, go to Settings, Developer settings, OAuth Apps, **New OAuth App**. Use your site's address as the homepage, and `<site address>/api/auth/callback/github` as the callback. Generate a client secret.
 3. In Vercel, add these environment variables for **Production** only:
 

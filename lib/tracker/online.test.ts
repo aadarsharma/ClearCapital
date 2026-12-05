@@ -7,13 +7,19 @@ import { EMPTY } from "./data.ts"
 import { databaseStore, type Query } from "./database.ts"
 
 const key = randomBytes(32).toString("base64")
-const configured = { VERCEL: "1", VERCEL_ENV: "production", ...Object.fromEntries(ONLINE_SETTINGS.map((name) => [name, "x"])) }
+const configured = { VERCEL: "1", VERCEL_ENV: "production", DATABASE_URL: "x", ...Object.fromEntries(ONLINE_SETTINGS.map((name) => [name, "x"])) }
 
 test("online only in production with every setting present", () => {
   assert.equal(trackerMode({}), "local")
   assert.equal(trackerMode(configured), "online")
   assert.equal(trackerMode({ ...configured, VERCEL_ENV: "preview" }), "off")
   for (const name of ONLINE_SETTINGS) assert.equal(trackerMode({ ...configured, [name]: "" }), "off", name)
+})
+
+test("accepts the database address under either name", () => {
+  const unnamed = { ...configured, DATABASE_URL: "" }
+  assert.equal(trackerMode(unnamed), "off")
+  assert.equal(trackerMode({ ...unnamed, THINKCAPITAL_DATABASE_URL: "x" }), "online")
 })
 
 test("only the allowed account is the owner", () => {

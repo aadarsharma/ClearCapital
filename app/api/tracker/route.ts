@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless"
 import { NextResponse } from "next/server"
 import { signedInOwner } from "@/lib/tracker/auth"
-import { trackerMode } from "@/lib/tracker/config"
+import { databaseUrl, trackerMode } from "@/lib/tracker/config"
 import { isFinances } from "@/lib/tracker/data"
 import { databaseStore } from "@/lib/tracker/database"
 import { load, save } from "@/lib/tracker/store"
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic"
 const reply = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: { "cache-control": "no-store" } })
 
-const database = () => databaseStore(neon(process.env.DATABASE_URL!), process.env.TRACKER_KEY!)
+const database = () => databaseStore(neon(databaseUrl()!), process.env.TRACKER_KEY!)
 
 // Returns the refusal to send, or null if the request may proceed
 async function refusal(request: Request, writing: boolean) {
